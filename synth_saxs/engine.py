@@ -15,7 +15,7 @@
 #
 # 2. Atomic Form Factors: Atoms of different elements scatter X-rays with
 #    different efficiencies. We use q-dependent form factors approximated by
-#    a sum of Gaussians (Waasmaier & Kirfel, 1995).
+#    a sum of Gaussians (International Tables for Crystallography, Vol. C).
 #
 # 3. Solvent Contrast (Solvation Shell): In SAXS, we measure the "excess"
 #    scattering of the protein relative to the solvent. We subtract the
@@ -31,8 +31,8 @@
 #
 # REFERENCES:
 # -----------
-# - Waasmaier, D. & Kirfel, A. (1995). New analytical scattering-factor
-#   functions for free atoms and ions. Acta Cryst. A51, 416-431.
+# - International Tables for Crystallography, Vol. C (1992), Table 6.1.1.4.
+#   Coefficients for analytical approximation to the scattering factors.
 # - Pavlov, M.Y. & Svergun, D.I. (1997). A dataset for testing the
 #   algorithms of small-angle scattering data analysis. J. Appl. Cryst. 30, 712-717.
 # - Svergun, D., Barberato, C. & Koch, M. H. (1995). CRYSOL - a program to
@@ -49,7 +49,8 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-# Atomic Form Factor Coefficients (Waasmaier & Kirfel, 1995)
+# Atomic Form Factor Coefficients for neutral atoms
+# (International Tables for Crystallography, Vol. C, 1992, Table 6.1.1.4)
 # f(s) = sum_{i=1}^4 a_i * exp(-b_i * s^2) + c, where s = q / (4 * pi)
 #
 # SCIENTIFIC NOTE - Atomic Volumes:
@@ -96,7 +97,6 @@ FORM_FACTOR_COEFFS: dict[str, dict[str, Any]] = {
         "volume": 24.4,
     },
     "CL": {
-        # International Tables for Crystallography, Vol. C (1992), Table 6.1.1.4
         "a": [11.4604, 7.1964, 6.2556, 1.6455],
         "b": [0.0104, 1.1662, 18.5194, 47.7784],
         "c": -9.5574,
@@ -115,15 +115,15 @@ FORM_FACTOR_COEFFS: dict[str, dict[str, Any]] = {
         "volume": 5.0,
     },
     "FE": {
-        "a": [11.0531, 7.3817, 4.3975, 1.7543],
-        "b": [0.1221, 3.8604, 14.1207, 72.873],
-        "c": 1.408,
+        "a": [11.7695, 7.3573, 3.5222, 2.3045],
+        "b": [4.7611, 0.3072, 15.3535, 76.8805],
+        "c": 1.0369,
         "volume": 9.0,
     },
     "ZN": {
         "a": [14.0743, 7.0318, 5.1652, 2.41],
-        "b": [0.1164, 2.1569, 10.442, 51.65],
-        "c": 1.3152,
+        "b": [3.2655, 0.2333, 10.3163, 58.7097],
+        "c": 1.3041,
         "volume": 10.0,
     },
 }

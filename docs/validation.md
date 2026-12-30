@@ -25,7 +25,7 @@ To verify the accuracy of the Debye-based scattering simulation and the solvent 
 ## Interpretation
 
 The high correlation ($> 0.97$) across different protein folds demonstrates that:
-1.  **Atomic form factors** (Waasmaier & Kirfel, 1995) are correctly implemented.
+1.  **Atomic form factors** (*International Tables for Crystallography*, Vol. C) are correctly implemented.
 2.  **Solvent subtraction** (Pavlov & Svergun, 1997) accurately models the contrast effect of the displaced water volume.
 3.  **Hydration shell** modeling (standard excess density of $0.03 \text{ e/}\text{\AA}^3$) provides a physically grounded improvement to the fit.
 
@@ -35,6 +35,6 @@ The slight deviations from 1.0 correlation are expected due to:
 *   Possible differences in buffer conditions and ionic strength between experiment and simulation.
 
 ## References
-- Waasmaier, D. & Kirfel, A. (1995). Acta Cryst. A51, 416-431.
+- *International Tables for Crystallography*, Vol. C (1992), Table 6.1.1.4.
 - Pavlov, M.Y. & Svergun, D.I. (1997). J. Appl. Cryst. 30, 712-717.
 - Svergun, D., et al. (1995). J. Appl. Cryst. 28, 768-773.

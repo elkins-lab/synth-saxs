@@ -17,7 +17,7 @@ To accurately represent how individual atoms scatter X-rays, we use the Cromer-M
 
 $$f_i(q) = c_i + \sum_{k=1}^4 a_{i,k} \exp\left(-b_{i,k} \left(\frac{q}{4\pi}\right)^2\right)$$
 
-The constants $a$, $b$, and $c$ are element-specific and derived from quantum mechanical calculations of electron density.
+The constants $a$, $b$, and $c$ are element-specific and derived from quantum mechanical calculations of electron density. They are those of neutral atoms in the *International Tables for Crystallography*, Vol. C (1992), Table 6.1.1.4.
 
 ---
 

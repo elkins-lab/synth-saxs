@@ -29,7 +29,7 @@ Extracted from the [synth-pdb](https://github.com/elkins/synth-pdb) ecosystem, i
 ## Features
 - **Debye Formula**: O(N²) calculation of scattering intensity.
 - **Solvent Displacement**: Physically accurate solvent contrast model based on Pavlov & Svergun (1997).
-- **Atomic Form Factors**: Standard Waasmaier & Kirfel (1995) coefficients.
+- **Atomic Form Factors**: Standard coefficients from the *International Tables for Crystallography*.
 - **Visualization**: Built-in support for Kratky and Guinier plots.
 
 ## 📚 Tutorials
@@ -126,7 +126,7 @@ The engine is designed for numerical stability and educational clarity. It corre
 For detailed information on how the engine was validated against peer-reviewed experimental data, see the [Scientific Validation Report](docs/validation.md).
 
 ## References
-- Waasmaier, D. & Kirfel, A. (1995). Acta Cryst. A51, 416-431.
+- *International Tables for Crystallography*, Vol. C (1992), Table 6.1.1.4.
 - Pavlov, M.Y. & Svergun, D.I. (1997). J. Appl. Cryst. 30, 712-717.
 - Svergun, D., et al. (1995). J. Appl. Cryst. 28, 768-773.
 
