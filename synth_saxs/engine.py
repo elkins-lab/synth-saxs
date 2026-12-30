@@ -17,37 +17,49 @@
 #    different efficiencies. We use q-dependent form factors approximated by
 #    a sum of Gaussians (International Tables for Crystallography, Vol. C).
 #
-# 3. Solvent Contrast (Solvation Shell): In SAXS, we measure the "excess"
-#    scattering of the protein relative to the solvent. We subtract the
-#    scattering contribution of the displaced solvent volume (V) for each atom.
+# 3. Solvent Contrast: In SAXS, we measure the "excess" scattering of the protein
+#    relative to the solvent. Each atom displaces a volume V of solvent, which is
+#    subtracted: f_eff(q) = f_vac(q) - rho_sol * V * exp(-q^2 * R^2 / 10), where R is
+#    the radius of a sphere of volume V. The exponent is the exact low-q limit of the
+#    scattering amplitude of a uniform sphere.
 #
-#    CRITICAL PHYSICAL STABILITY NOTE:
-#    The effective scattering factor is f_eff(q) = f_vac(q) - rho_sol * V * exp(-q^2 * R^2 / 10).
-#    If the volume V is underestimated (e.g., V=0 for H), the f_eff(q) contrast
-#    profile becomes unstable. Specifically, the upward "pressure" from the
-#    decaying solvent term can exceed the downward "pressure" from the protein's
-#    interferometry, causing non-physical increases in I(q) at low q.
-#    Maintaining standard volumes (Pavlov & Svergun, 1997) is essential.
+# 4. Hydrogen Atoms: Most crystal structures lack them, but they make up about half of
+#    the atoms of a protein. Missing ones are added to the atom that carries them.
+#
+# 5. Hydration Shell: The water at the surface of a protein is slightly denser than
+#    bulk water. It is represented by one point per surface atom, placed outside the
+#    protein, and weighted by the solvent-accessible area of that atom.
 #
 # REFERENCES:
 # -----------
 # - International Tables for Crystallography, Vol. C (1992), Table 6.1.1.4.
 #   Coefficients for analytical approximation to the scattering factors.
-# - Pavlov, M.Y. & Svergun, D.I. (1997). A dataset for testing the
-#   algorithms of small-angle scattering data analysis. J. Appl. Cryst. 30, 712-717.
+# - Fraser, R.D.B., MacRae, T.P. & Suzuki, E. (1978). An improved method for calculating
+#   the contribution of solvent to the X-ray diffraction pattern of biological molecules.
+#   J. Appl. Cryst. 11, 693-694. Displaced volumes.
+# - Schneidman-Duhovny, D., Hammel, M., Tainer, J.A. & Sali, A. (2013). Accurate SAXS
+#   profile computation and its assessment by contrast variation experiments.
+#   Biophys. J. 105, 962-974. FoXS.
 # - Svergun, D., Barberato, C. & Koch, M. H. (1995). CRYSOL - a program to
 #   evaluate X-ray solution scattering of biological macromolecules from
 #   atomic coordinates. J. Appl. Cryst. 28, 768-773.
 """
 
 import logging
+from functools import cache
 from numbers import Integral
 from typing import Any, cast
 
 import biotite.structure as struc
+import biotite.structure.info as struc_info
 import numpy as np
+from scipy.spatial import cKDTree
 
 logger = logging.getLogger(__name__)
+
+# Excess density of the hydration shell (e/A^3). Chosen on six of the proteins in
+# docs/validation.md, and checked on five others.
+DEFAULT_SHELL_DENSITY = 0.01
 
 # Atomic Form Factor Coefficients for neutral atoms
 # (International Tables for Crystallography, Vol. C, 1992, Table 6.1.1.4)
@@ -55,10 +67,9 @@ logger = logging.getLogger(__name__)
 #
 # SCIENTIFIC NOTE - Atomic Volumes:
 # ---------------------------------
-# Volumes (A^3) are derived from Pavlov & Svergun (1997).
-# These "displaced volumes" are critical for the solvent subtraction model.
-# Even Hydrogen must have a non-zero volume (~5.15 A^3) to ensure that
-# the solvent-corrected form factor f_eff(q) behaves monotonically at low q.
+# The displaced volumes (A^3) of H, C, N, O and S are those of Fraser et al. (1978), as used
+# by CRYSOL and FoXS. For a protein with all its hydrogen atoms, they add up to about
+# 1.21 A^3 per dalton, which is the measured value (0.73 cm^3/g).
 FORM_FACTOR_COEFFS: dict[str, dict[str, Any]] = {
     "H": {
         "a": [0.489918, 0.262477, 0.196767, 0.050479],
@@ -76,13 +87,13 @@ FORM_FACTOR_COEFFS: dict[str, dict[str, Any]] = {
         "a": [12.2126, 3.1322, 2.0125, 1.1663],
         "b": [0.0057, 9.8933, 28.9974, 0.5826],
         "c": -11.529,
-        "volume": 14.0,
+        "volume": 2.49,
     },
     "O": {
         "a": [3.0485, 2.2868, 1.5463, 0.867],
         "b": [13.2771, 5.7011, 0.3239, 32.908],
         "c": 0.2508,
-        "volume": 12.0,
+        "volume": 9.13,
     },
     "S": {
         "a": [6.9053, 5.2034, 1.4379, 1.5861],
@@ -94,7 +105,7 @@ FORM_FACTOR_COEFFS: dict[str, dict[str, Any]] = {
         "a": [6.4345, 4.1791, 1.782, 1.4908],
         "b": [1.9067, 27.157, 0.526, 68.1641],
         "c": 1.1149,
-        "volume": 24.4,
+        "volume": 5.73,
     },
     "CL": {
         "a": [11.4604, 7.1964, 6.2556, 1.6455],
@@ -234,6 +245,213 @@ def calculate_radius_of_gyration(structure: struc.AtomArray) -> float:
     return float(struc.gyration_radius(structure))
 
 
+# Atoms that carry a hydrogen in the free molecule, but not in a chain at neutral pH
+_NO_HYDROGEN = {"C", "OXT", "OP2", "OP3", "O3'"}
+_NO_HYDROGEN_IN_RESIDUE = {"ASP": {"OD2"}, "GLU": {"OE2"}}
+
+# Van der Waals radii (A) of heavy atoms, used to find the surface
+_RADII = {"C": 1.7, "N": 1.55, "O": 1.52, "S": 1.8, "P": 1.8}
+_PROBE_RADIUS = 1.4  # A, a water molecule
+_SHELL_THICKNESS = 3.0  # A
+_BIN_WIDTH = 0.02  # A, spacing of the distance grid
+
+
+@cache
+def _hydrogens_of_residue(res_name: str) -> dict[str, int]:
+    """Number of hydrogen atoms bonded to each heavy atom of a residue in a chain."""
+    try:
+        residue = struc_info.residue(res_name)
+    except KeyError:
+        return {}
+    counts: dict[str, int] = {}
+    for i, j, _ in residue.bonds.as_array():
+        for heavy, hydrogen in ((i, j), (j, i)):
+            if residue.element[hydrogen] == "H" and residue.element[heavy] != "H":
+                name = str(residue.atom_name[heavy])
+                counts[name] = counts.get(name, 0) + 1
+    if "CA" in residue.atom_name and "N" in counts:
+        counts["N"] = 0 if res_name == "PRO" else 1
+    for name in _NO_HYDROGEN | _NO_HYDROGEN_IN_RESIDUE.get(res_name, set()):
+        counts.pop(name, None)
+    return counts
+
+
+def _missing_hydrogens(structure: struc.AtomArray) -> np.ndarray:
+    """Number of hydrogen atoms to add to each atom.
+
+    Residues that already contain hydrogen atoms are left as they are. So are residues
+    that are not in the Chemical Component Dictionary.
+    """
+    elements = np.char.upper(structure.element.astype(str))
+    is_hydrogen = np.isin(elements, ["H", "D"])
+    missing = np.zeros(structure.array_length(), dtype=int)
+    residue_key = list(
+        zip(
+            structure.chain_id.tolist(),
+            structure.res_id.tolist(),
+            structure.ins_code.tolist(),
+            structure.res_name.tolist(),
+            strict=True,
+        )
+    )
+    complete = {key for key, hydrogen in zip(residue_key, is_hydrogen, strict=True) if hydrogen}
+    for i, (key, name) in enumerate(zip(residue_key, structure.atom_name.tolist(), strict=True)):
+        if key[3] and key not in complete:
+            missing[i] = _hydrogens_of_residue(key[3]).get(name, 0)
+    return missing
+
+
+def _surface(coords: np.ndarray, elements: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Solvent-accessible area of each atom, and the mean position of that area."""
+    n_test = 96
+    k = np.arange(n_test) + 0.5
+    polar, azimuth = np.arccos(1 - 2 * k / n_test), np.pi * (1 + 5**0.5) * k
+    sphere = np.stack(
+        [np.cos(azimuth) * np.sin(polar), np.sin(azimuth) * np.sin(polar), np.cos(polar)], axis=1
+    )
+    # Turn the test points with the molecule, so that its orientation does not matter
+    centred = coords - coords.mean(axis=0)
+    axes = np.linalg.eigh(centred.T @ centred)[1]
+    skewness = ((centred @ axes) ** 3).sum(axis=0)
+    axes = axes * np.where(skewness < 0, -1.0, 1.0)
+    sphere = sphere @ axes.T
+
+    radii = np.array([_RADII.get(e, 1.7) for e in elements]) + _PROBE_RADIUS
+    neighbours = cKDTree(coords).query_ball_point(coords, radii + radii.max())
+    area, position = np.zeros(len(coords)), coords.copy()
+    for i, near in enumerate(neighbours):
+        others = np.array([j for j in near if j != i], dtype=int)
+        points = coords[i] + radii[i] * sphere
+        distances = ((points[:, None] - coords[others]) ** 2).sum(axis=-1)
+        exposed = np.all(distances >= radii[others] ** 2, axis=1)
+        if exposed.any():
+            area[i] = 4 * np.pi * radii[i] ** 2 * exposed.mean()
+            position[i] = points[exposed].mean(axis=0)
+    return area, position
+
+
+def _distance_histograms(
+    coords: np.ndarray, types: np.ndarray, weights: np.ndarray, n_types: int
+) -> tuple[np.ndarray, np.ndarray]:
+    """Weighted histogram of the distances between all pairs, for each pair of types.
+
+    Only a block of rows is kept in memory, so the memory does not grow with the number
+    of pairs.
+    """
+    coords = coords - coords.mean(axis=0)
+    norm = (coords**2).sum(axis=1)
+    n_bins = int(2 * np.sqrt(norm.max()) / _BIN_WIDTH) + 3
+    histogram = np.zeros(n_types * n_types * n_bins)
+    n_points = len(coords)
+    block = max(1, min(400, 4_000_000 // n_points))
+    for start in range(0, n_points, block):
+        stop = min(start + block, n_points)
+        squared = norm[start:stop, None] + norm[None, start:]
+        squared -= 2 * coords[start:stop] @ coords[start:].T
+        position = np.sqrt(np.maximum(squared, 0)) / _BIN_WIDTH
+        index = position.astype(np.int64)
+        fraction = position - index
+        index += (types[start:stop, None] * n_types + types[None, start:]) * n_bins
+        pair_weights = weights[start:stop, None] * weights[None, start:]
+        size = stop - start
+        pair_weights[:, :size] *= np.triu(np.ones((size, size)), k=1)  # Count each pair once
+        # Share each distance between the two nearest grid points (linear interpolation)
+        upper = pair_weights * fraction
+        lower = pair_weights - upper
+        histogram += np.bincount(index.ravel(), lower.ravel(), minlength=len(histogram))
+        histogram += np.bincount(index.ravel() + 1, upper.ravel(), minlength=len(histogram))
+    return histogram.reshape(n_types, n_types, n_bins), np.arange(n_bins) * _BIN_WIDTH
+
+
+class _ScatteringModel:
+    """Pair sums of a structure, from which profiles for any solvent follow quickly.
+
+    The Debye formula is a sum over pairs of atoms. Atoms of the same element with the same
+    number of added hydrogens have the same scattering factor, so the sum over distances is
+    done once for each pair of such types.
+    """
+
+    def __init__(
+        self, structure: struc.AtomArray, q: np.ndarray, add_hydrogens: bool, with_shell: bool
+    ):
+        self.q = q
+        coords = structure.coord.astype(float)
+        elements = np.char.upper(structure.element.astype(str))
+        if add_hydrogens:
+            hydrogens = _missing_hydrogens(structure)
+        else:
+            hydrogens = np.zeros(len(coords), dtype=int)
+        labels = list(zip(elements.tolist(), hydrogens.tolist(), strict=True))
+        self.atom_types = sorted(set(labels))
+        lookup = {label: i for i, label in enumerate(self.atom_types)}
+        types = np.array([lookup[label] for label in labels])
+        weights = np.ones(len(coords))
+        n_types = len(self.atom_types) + 1
+
+        if with_shell:
+            heavy = ~np.isin(elements, ["H", "D"])
+            if heavy.any():
+                area, position = _surface(coords[heavy], elements[heavy])
+                exposed = area > 0
+                coords = np.concatenate([coords, position[exposed]])
+                types = np.concatenate([types, np.full(exposed.sum(), n_types - 1)])
+                weights = np.concatenate([weights, area[exposed]])
+
+        self._total = np.bincount(types, weights, minlength=n_types)
+        histogram, distances = _distance_histograms(coords, types, weights, n_types)
+        own = np.diag(np.bincount(types, weights**2, minlength=n_types))
+        self._pairs = np.empty((len(q), n_types, n_types))
+        for i, q_i in enumerate(q):
+            cross = histogram @ np.sinc(q_i * distances / np.pi)
+            self._pairs[i] = own + cross + cross.T
+
+        self._coefficients = [_get_coefficients(element) for element, _ in self.atom_types]
+        self._vacuum = [get_form_factor(element, q) for element, _ in self.atom_types]
+
+    def intensity(
+        self,
+        include_solvent: bool = True,
+        solvent_density: float = 0.334,
+        shell_density: float = 0.0,
+        volume_scale: float = 1.0,
+    ) -> np.ndarray:
+        """Intensity for the given properties of the solvent."""
+        f_hydrogen = get_form_factor("H", self.q)
+        volume_hydrogen = FORM_FACTOR_COEFFS["H"]["volume"]
+        factors = []
+        for (_, n_hydrogen), coefficients, vacuum in zip(
+            self.atom_types, self._coefficients, self._vacuum, strict=True
+        ):
+            f = vacuum + n_hydrogen * f_hydrogen
+            if include_solvent:
+                volume = coefficients["volume"] + n_hydrogen * volume_hydrogen
+                radius_squared = (3 * volume / (4 * np.pi)) ** (2 / 3)
+                displaced = solvent_density * volume_scale * volume
+                f = f - displaced * np.exp(-(self.q**2) * radius_squared / 10)
+            factors.append(f)
+        # The shell points scatter like water molecules, normalized to one electron
+        f_water = (get_form_factor("O", self.q) + 2 * f_hydrogen) / 10
+        shell = shell_density if include_solvent else 0.0
+        factors.append(shell * _SHELL_THICKNESS * f_water)
+        f_all = np.array(factors).T
+        intensity = np.einsum("qa,qab,qb->q", f_all, self._pairs, f_all)
+        # Exact at q = 0, where all pairs are in phase
+        at_zero = np.abs(self.q) < 1e-7
+        intensity[at_zero] = (f_all[at_zero] @ self._total) ** 2
+        return cast(np.ndarray, intensity)
+
+
+def _check_coordinates(structure: struc.AtomArray) -> struc.AtomArray:
+    """Return a single model with valid coordinates."""
+    if structure.coord.ndim == 3:
+        structure = structure[0]
+    if structure.coord.ndim != 2 or structure.coord.shape[1] != 3:
+        raise ValueError("structure coordinates must have shape (n_atoms, 3).")
+    if not np.all(np.isfinite(structure.coord)):
+        raise ValueError("structure coordinates must be finite.")
+    return structure
+
+
 def calculate_saxs_profile(
     structure: struc.AtomArray,
     q_min: float = 0.0,
@@ -241,20 +459,26 @@ def calculate_saxs_profile(
     n_points: int = 51,
     include_solvent: bool = True,
     solvent_density: float = 0.334,  # e/A^3 (Water)
-    hydration_shell_density: float = 0.0,  # Excess density (e/A^3), typically 0.02-0.05
+    hydration_shell_density: float = DEFAULT_SHELL_DENSITY,
+    add_hydrogens: bool = True,
+    volume_scale: float = 1.0,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Calculate the SAXS profile I(q) for a protein structure.
+    """Calculate the SAXS profile I(q) of a structure with the Debye formula.
 
-    This implements the Debye formula with O(N^2) complexity.
+    Every atom of the structure is included. Remove the water molecules of a crystal
+    structure first, for example with `preprocess_structure`.
 
     Args:
-        structure: Biotite AtomArray (full atom recommended).
+        structure: Biotite AtomArray.
         q_min: Minimum q value (default 0.0).
         q_max: Maximum q value (default 0.5).
         n_points: Number of q points.
-        include_solvent: If True, subtracts displaced solvent volume.
-        solvent_density: Electron density of the bulk solvent.
-        hydration_shell_density: Excess electron density of the hydration shell.
+        include_solvent: If True, subtracts the displaced solvent and adds the hydration shell.
+        solvent_density: Electron density of the bulk solvent (e/A^3).
+        hydration_shell_density: Excess electron density of the hydration shell over the bulk
+            solvent (e/A^3), in a layer of 3 A at the surface. Usually between 0 and 0.03.
+        add_hydrogens: If True, accounts for the hydrogen atoms of residues that have none.
+        volume_scale: Factor for the volumes of the displaced solvent, usually within 5% of 1.
 
     Returns:
         Tuple of (q_values, intensity_values).
@@ -271,102 +495,23 @@ def calculate_saxs_profile(
     if q_max < q_min:
         raise ValueError("q_max must be greater than or equal to q_min.")
 
-    n_atoms = structure.array_length()
     q = np.linspace(q_min, q_max, n_points)
-
-    if n_atoms == 0:
+    if structure.array_length() == 0:
         logger.warning("Attempted to calculate SAXS profile for an empty structure.")
         return q, np.zeros(n_points)
 
-    logger.info(f"Calculating SAXS profile for {n_atoms} atoms...")
-
-    # 1. Precompute inter-atomic distances (N x N matrix)
-    coords = structure.coord
-    if coords.ndim == 3:
-        # If passed an AtomArrayStack with 1 model, flatten to 2D
-        coords = coords[0]
-    if coords.ndim != 2 or coords.shape[1] != 3:
-        raise ValueError("structure coordinates must have shape (n_atoms, 3).")
-    if not np.all(np.isfinite(coords)):
-        raise ValueError("structure coordinates must be finite.")
-
-    # Use scipy pdist for memory-efficient distance calculation (returns only upper triangle)
-    from scipy.spatial.distance import pdist
-
-    r_ij = pdist(coords)
-
-    # 2. Vectorized form factor calculation
-    elements = structure.element
-    unique_elements = np.unique(elements)
-    f_atoms_array = np.zeros((n_atoms, n_points))
-
-    for elem in unique_elements:
-        mask = elements == elem
-        f_atom = get_form_factor(elem, q)
-
-        if include_solvent:
-            # Solvent displacement: f_eff = f_vac - rho_sol * V * exp(-q^2 * R^2 / 10)
-            #
-            # SCIENTIFIC NOTE - Monotonicity and Decay:
-            # ----------------------------------------
-            # The exponent -q^2 * R^2 / K represents the decay of the solvent
-            # displacement volume. Using K=6 (Radius of Gyration of a sphere)
-            # is physically standard but can lead to non-monotonicity if
-            # atomic volumes are small. We use K=10.0 for improved numerical
-            # stability across all structure sizes, ensuring the protein's
-            # interference always dominates the solvent decay at low q.
-            #
-            # Hydration Shell:
-            # ----------------
-            # We add a term representing the higher density of the bound water layer.
-            # Following CRYSOL-like approaches, this is modeled as an additional
-            # contrast term scaled by the atomic volume.
-            # f_eff = f_vac - (rho_sol - rho_shell_excess) * V * exp(...)
-
-            v = FORM_FACTOR_COEFFS.get(elem.upper(), FORM_FACTOR_COEFFS["C"])["volume"]
-            decay_rate = ((3 * v) / (4 * np.pi)) ** (2 / 3) / 10.0
-
-            # The shell density is added to the bulk density for the displaced volume
-            # in the immediate vicinity of the atom.
-            effective_density = solvent_density - hydration_shell_density
-            f_sol = effective_density * v * np.exp(-(q**2) * decay_rate)
-            f_atom = f_atom - f_sol
-
-        f_atoms_array[mask] = f_atom
-
-    # 3. Apply Debye formula: I(q) = sum_i f_i^2 + 2 * sum_{i<j} f_i f_j sinc(q r_ij)
-    intensity = np.zeros(n_points)
-
-    # Pre-extract upper triangle indices for O(N^2/2) optimization
-    triu_i, triu_j = np.triu_indices(n_atoms, k=1)
-
-    # Process cross-terms in chunks to drastically reduce peak memory
-    chunk_size = 5_000_000
-
-    for i in range(n_points):
-        qi = q[i]
-        fi = f_atoms_array[:, i]
-
-        if qi < 1e-7:
-            # At q=0, sinc(qr) = 1, so I(0) = (sum f_i) ** 2
-            intensity[i] = np.sum(fi) ** 2
-        else:
-            # Self-terms: sum f_i^2
-            self_terms = np.sum(fi**2)
-
-            # Cross-terms: 2 * sum_{i<j} f_i * f_j * sinc(q * r_ij)
-            cross_terms = 0.0
-
-            # Chunk the evaluation to prevent >10GB memory spikes on large complexes (e.g. HIV-1 RT)
-            for start in range(0, len(r_ij), chunk_size):
-                end = start + chunk_size
-                f_prod = fi[triu_i[start:end]] * fi[triu_j[start:end]]
-                sinc_qr = np.sinc((qi * r_ij[start:end]) / np.pi)
-                cross_terms += 2.0 * np.sum(f_prod * sinc_qr)
-
-            intensity[i] = self_terms + cross_terms
-
-    return q, intensity
+    structure = _check_coordinates(structure)
+    if structure.array_length() > 1 and np.all(structure.atom_name == "CA"):
+        logger.warning(
+            "The structure contains only C-alpha atoms. The solvent model needs all atoms, "
+            "so the profile will not be realistic."
+        )
+    logger.info(f"Calculating SAXS profile for {structure.array_length()} atoms...")
+    with_shell = include_solvent and hydration_shell_density != 0
+    model = _ScatteringModel(structure, q, add_hydrogens, with_shell)
+    return q, model.intensity(
+        include_solvent, solvent_density, hydration_shell_density, volume_scale
+    )
 
 
 class SaxsSimulator:
@@ -378,13 +523,15 @@ class SaxsSimulator:
         q_max: float = 0.5,
         n_points: int = 51,
         include_solvent: bool = True,
-        hydration_shell_density: float = 0.0,
+        hydration_shell_density: float = DEFAULT_SHELL_DENSITY,
+        add_hydrogens: bool = True,
     ):
         self.q_min = q_min
         self.q_max = q_max
         self.n_points = n_points
         self.include_solvent = include_solvent
         self.hydration_shell_density = hydration_shell_density
+        self.add_hydrogens = add_hydrogens
 
     def simulate(
         self, structure: struc.AtomArray | struc.AtomArrayStack | list[struc.AtomArray]
@@ -405,6 +552,7 @@ class SaxsSimulator:
                     n_points=self.n_points,
                     include_solvent=self.include_solvent,
                     hydration_shell_density=self.hydration_shell_density,
+                    add_hydrogens=self.add_hydrogens,
                 )
                 all_intensities.append(intensity)
             return cast(np.ndarray, np.mean(all_intensities, axis=0))
@@ -420,6 +568,7 @@ class SaxsSimulator:
                     n_points=self.n_points,
                     include_solvent=self.include_solvent,
                     hydration_shell_density=self.hydration_shell_density,
+                    add_hydrogens=self.add_hydrogens,
                 )
                 all_intensities.append(intensity)
 
@@ -437,6 +586,7 @@ class SaxsSimulator:
             n_points=self.n_points,
             include_solvent=self.include_solvent,
             hydration_shell_density=self.hydration_shell_density,
+            add_hydrogens=self.add_hydrogens,
         )
         return intensity
 

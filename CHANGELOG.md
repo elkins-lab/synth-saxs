@@ -7,10 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+**This version changes the calculated profile of every structure.** Do not mix profiles from this and earlier versions. The new profiles agree better with measured data for all 11 proteins of the [validation report](https://elkins-lab.github.io/synth-saxs/validation/).
+
+### Changed
+- Hydrogen atoms that are missing in the structure are accounted for. Use `add_hydrogens=False` or `--no-hydrogens` to turn this off.
+- The displaced volumes of nitrogen, oxygen and phosphorus are now those of Fraser *et al.* (1978). The previous ones were too large.
+- `hydration_shell_density` now describes a layer of water at the surface, which makes the protein look larger. Before, it reduced the density of the solvent everywhere. The default is 0.01 e/Å³ instead of 0, also for `--shell-density`. Values chosen for earlier versions, such as 0.03, are too high for most proteins.
+- `load_experimental_data` keeps intensities that are zero or negative. They are valid after subtracting the background, and leaving them out biases a fit. Points without a positive error are still removed.
+- The command line removes water molecules from the structure. Use `--keep-water` to keep them.
+- Profiles of large structures need much less time and memory. Apoferritin with 33,552 atoms takes about 13 seconds and 2 GB.
+
 ### Added
+- `fit_structure` and the option `--optimize-solvent` fit the hydration shell and the displaced volume within physical limits, and warn if a value ends at a limit.
+- `volume_scale` argument of `calculate_saxs_profile`.
+- A warning for structures with only C-alpha atoms, for which the solvent model does not work.
+- A validation report with 11 proteins, wrong structures as a control, and the published fits of other programs.
 - A tutorial that fits a calculated profile to a real measurement of lysozyme, and tests what the fit tells you with wrong models.
 
 ### Fixed
+- A reference for the solvent model that could not be found was replaced.
+- The validation tests used a correlation, which wrong structures also pass. They now compare the fits of right and wrong structures. The skipped test of myoglobin in fact used catalase, and now runs.
 - The Interactive Sandbox tutorial used total instead of excess densities for the hydration shell, which made the solvent density negative. It now also uses all atoms instead of only the C-alpha atoms.
 - The Hydration Shell Analysis tutorial claimed that the shell parameter makes the protein appear larger. In the model of `synth-saxs`, it does not. It also counted the crystal waters as protein.
 - The Synth Suite Bridge tutorial produced a structure with overlapping residues. It now compares two sound structures of a peptide.

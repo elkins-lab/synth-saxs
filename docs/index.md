@@ -9,7 +9,8 @@ Extracted from the [synth-pdb](https://github.com/elkins-lab/synth-pdb) ecosyste
 ## 🧪 Key Features
 
 *   **Debye Back-Calculation:** O(N²) scattering intensity from atomic coordinates.
-*   **Hydration Modeling:** Physically accurate solvent displacement model based on Pavlov & Svergun (1997).
+*   **Solvent Modeling:** Displaced solvent, a hydration shell at the surface, and hydrogen atoms that are missing in the structure.
+*   **Fitting:** Fit a structure to measured data, including the properties of the solvent.
 *   **Guinier & Kratky Analysis:** Built-in tools to determine Radius of Gyration ($R_g$) and assess protein compactness.
 *   **Educational Clarity:** Explicit, well-commented implementation of form factors and solvent contrast.
 
@@ -44,6 +45,6 @@ plot_saxs_results(q, intensity, plot_type="all")
 ## 📚 Documentation Sections
 *   [API Reference](api.md): Detailed function and class signatures.
 *   [Scientific Rationale](science.md): The physics and mathematics behind the engine.
-*   [Validation Report](validation.md): Comparison against experimental SASBDB data.
+*   [Validation Report](validation.md): Comparison with measured data of 11 proteins and with other programs.
 *   [Tutorials](tutorials/index.md): Step-by-step guides for common workflows.
 *   [Solution and Crystal](https://elkins-lab.github.io/synth-xtal/tutorials/06_solution_and_crystal/): A joint tutorial with [synth-xtal](https://github.com/elkins-lab/synth-xtal), which simulates X-ray crystallography data.

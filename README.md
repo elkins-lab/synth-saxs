@@ -19,17 +19,20 @@ Extracted from the [synth-pdb](https://github.com/elkins-lab/synth-pdb) ecosyste
 
 ### 🧪 For Structural Biologists
 *   **Guinier & Kratky Analysis:** Built-in plots to determine Radius of Gyration ($R_g$), forward scattering $I(0)$, and assess protein compactness.
-*   **Hydration Modeling:** Physically accurate solvent displacement model based on Pavlov & Svergun (1997).
+*   **Solvent Modeling:** Displaced solvent and a hydration shell at the surface, with missing hydrogen atoms accounted for.
+*   **Fitting:** Fit a structure to measured data, including the properties of the solvent.
 
 ### 🤖 For Machine Learning Researchers
-*   **Debye Back-Calculation:** O(N²) scattering intensity from atomic coordinates, suitable as a differentiable-style loss signal for structure validation.
+*   **Debye Back-Calculation:** O(N²) scattering intensity from atomic coordinates, to compare structures with measured or synthetic data. For gradients, see [diff-biophys](https://github.com/elkins-lab/diff-biophys).
 *   **Educational Clarity:** Explicit, well-commented implementation of form factors and solvent contrast — easy to audit and extend.
 
 ---
 
 ## Features
 - **Debye Formula**: O(N²) calculation of scattering intensity.
-- **Solvent Displacement**: Physically accurate solvent contrast model based on Pavlov & Svergun (1997).
+- **Solvent Model**: Displaced volumes of Fraser *et al.* (1978) and a hydration shell on the accessible surface.
+- **Hydrogens**: Hydrogen atoms missing in a crystal structure are accounted for.
+- **Tested on Real Data**: [Benchmark](docs/validation.md) on 11 proteins from SASBDB, next to CRYSOL, FoXS, Pepsi-SAXS and WAXSiS.
 - **Atomic Form Factors**: Standard coefficients from the *International Tables for Crystallography*.
 - **Visualization**: Built-in support for Kratky and Guinier plots.
 
@@ -38,8 +41,8 @@ Extracted from the [synth-pdb](https://github.com/elkins-lab/synth-pdb) ecosyste
 Experience **synth-saxs** directly in your browser:
 
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/saxs_profile_generation.ipynb) **SAXS Profile Generation** — Learn how to compute I(q) from coordinates and perform Kratky analysis.
-- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/fitting_experimental_data.ipynb) **Fitting Experimental Data** — Compare a calculated profile with a real measurement of lysozyme, and test what the fit tells you.
-- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/hydration_shell_analysis.ipynb) **Hydration Shell Analysis** — See how the density of the hydration shell changes the profile, and what the simple model leaves out.
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/fitting_experimental_data.ipynb) **Fitting Experimental Data** — Fit a structure to a real measurement of lysozyme, and test what the fit tells you.
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/hydration_shell_analysis.ipynb) **Hydration Shell Analysis** — See how the water at the surface changes the profile and the apparent size of a protein.
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/end_to_end_validation.ipynb) **One Protein, Four Techniques** — Simulate NMR, SAXS, AFM and cryo-EM data for one protein.
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/synth_suite_bridge.ipynb) **Synth Suite Bridge** — Generate a peptide in two shapes with `synth-pdb`, and compare their profiles.
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/hiv1_rt_hinge_motion.ipynb) **Allosteric Hinge Motions** — Use $P(r)$ distance distributions to detect conformational changes in HIV-1 RT.
@@ -78,19 +81,25 @@ synth-saxs protein.pdb --output profile.dat
 synth-saxs protein.pdb --plot report.png --plot-type kratky
 
 # Advanced modeling (Hydration Shell + P(r) distribution)
-synth-saxs protein.pdb --shell-density 0.03 --p-dist pr.png --p-dist-dat pr.dat
+synth-saxs protein.pdb --shell-density 0.02 --p-dist pr.png --p-dist-dat pr.dat
 
 # Fit to experimental data (SASBDB files often give q in 1/nm)
-synth-saxs protein.pdb --fit SASDAB2.dat --q-unit nm --plot fit.png
+synth-saxs protein.pdb --fit SASDFP8.dat --q-unit nm --q-max 0.3 --plot fit.png
+
+# Also fit the hydration shell and the displaced volume
+synth-saxs protein.pdb --fit SASDFP8.dat --q-unit nm --q-max 0.3 --optimize-solvent
 ```
 
 ### CLI Arguments
 - `input`: Path to PDB/mmCIF file.
 - `--output`: Save $I(q)$ data to a `.dat` file.
 - `--plot`: Path to save a SAXS report image.
-- `--shell-density`: Excess hydration shell density (default: 0.0).
+- `--shell-density`: Excess density of the hydration shell in e/Å³ (default: 0.01).
+- `--no-hydrogens`: Do not account for missing hydrogen atoms.
+- `--keep-water`: Keep the water molecules of the input file, which are removed by default.
 - `--fit`: Path to an experimental `.dat` file to fit against.
 - `--q-unit`: Unit of $q$ in the `--fit` file: `A` for 1/Å (default) or `nm` for 1/nm.
+- `--optimize-solvent`: With `--fit`, also fit the hydration shell and the displaced volume.
 - `--p-dist`: Save a plot of the $P(r)$ distribution.
 - `--p-dist-dat`: Save raw $P(r)$ data to a `.dat` file.
 
@@ -129,7 +138,16 @@ r, pr = calculate_p_dist(struct)
 plot_p_dist(r, pr, output_path="p_dist.png")
 ```
 
-### 4. Visualization
+### 4. Fitting Measured Data
+```python
+from synth_saxs import fit_structure, load_experimental_data
+
+q, i, err = load_experimental_data("SASDFP8.dat", q_unit="nm")
+result = fit_structure(struct, q, i, err)  # struct without water molecules
+print(result.chi_squared, result.shell_density, result.volume_scale, result.at_limit)
+```
+
+### 5. Visualization
 ```python
 from synth_saxs import plot_saxs_results
 
@@ -139,11 +157,12 @@ plot_saxs_results(q, I, plot_type="all", output_path="saxs_report.png")
 ## Scientific Rationale
 The engine is designed for numerical stability and educational clarity. It correctly handles the delicate balance between atomic contrast and solvent displacement decay to ensure monotonic scattering curves in the Guinier regime.
 
-For detailed information on how the engine was validated against peer-reviewed experimental data, see the [Scientific Validation Report](docs/validation.md).
+For the comparison with measured data and other programs, see the [Scientific Validation Report](docs/validation.md).
 
 ## References
 - *International Tables for Crystallography*, Vol. C (1992), Table 6.1.1.4.
-- Pavlov, M.Y. & Svergun, D.I. (1997). J. Appl. Cryst. 30, 712-717.
+- Fraser, R.D.B., MacRae, T.P. & Suzuki, E. (1978). J. Appl. Cryst. 11, 693-694.
+- Schneidman-Duhovny, D., et al. (2013). Biophys. J. 105, 962-974.
 - Svergun, D., et al. (1995). J. Appl. Cryst. 28, 768-773.
 
 ## Related Projects

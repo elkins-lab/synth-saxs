@@ -34,10 +34,10 @@ DATA = Path("tests/data")
 def test_loads_sasbdb_files(code: str, q_unit: str, n_rows: int) -> None:
     """Every bundled SASBDB file loads, despite its text header and footer."""
     q, intensity, error = load_experimental_data(str(DATA / f"{code}.dat"), q_unit=q_unit)
-    # Rows with non-positive intensity are dropped by design
+    # Rows without a positive error are dropped
     assert 0.8 * n_rows < len(q) <= n_rows
     assert len(q) == len(intensity) == len(error)
-    assert np.all(np.diff(q) > 0)
+    assert np.all(np.diff(q) >= 0)  # SASDCK2 repeats its last row
     assert 0 < q[0] and q[-1] < 1.0
 
 
