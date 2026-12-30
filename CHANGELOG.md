@@ -8,11 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- Five of the tutorials are now readable pages on the documentation site, with results and plots. The Tutorials link on the home page previously led nowhere.
+- The tutorials are now readable pages on the documentation site, with results and plots. The Tutorials link on the home page previously led nowhere.
 
 ### Fixed
 - The Synth Suite Bridge tutorial failed in Colab, because it did not install OpenMM.
 - The End-to-End Validation tutorial failed with current versions of its libraries.
+- The IDPs vs Folded Proteins tutorial presented a folded yeast domain (2L42) as disordered p53. It now uses an ensemble of random conformations of the disordered p53 N-terminal region.
+- The Allosteric Hinge Motions tutorial compared structures with different contents, including DNA, and swapped the names of two thumb positions. It now compares the same protein residues in all three structures.
 - Equations in the documentation are now displayed as equations.
 
 ## [0.1.11] - 2026-12-30
