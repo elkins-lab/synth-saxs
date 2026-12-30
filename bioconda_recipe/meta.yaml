@@ -32,13 +32,13 @@ test:
     - synth_saxs
 
 about:
-  home: https://github.com/elkins/synth-saxs
+  home: https://github.com/elkins-lab/synth-saxs
   license: MIT
   license_family: MIT
   license_file: LICENSE
   summary: Education-focused SAXS profile simulation from protein coordinates
-  doc_url: https://github.com/elkins/synth-saxs
-  dev_url: https://github.com/elkins/synth-saxs
+  doc_url: https://github.com/elkins-lab/synth-saxs
+  dev_url: https://github.com/elkins-lab/synth-saxs
 
 extra:
   recipe-maintainers:

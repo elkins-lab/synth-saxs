@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Instructions to install the package with conda, from Bioconda.
+- `load_experimental_data` has a `q_unit` argument, and the CLI a `--q-unit` option, for data with q in 1/nm. A warning is logged if q looks like it is in 1/nm but is read as 1/Å.
+- Form factors of fluorine, potassium, calcium, manganese, cobalt, nickel, copper, selenium, bromine, iodine and deuterium. They were treated as carbon. **This changes profiles and P(r) of structures that contain them**, including selenomethionine.
+
+### Fixed
+- Experimental data files from SASBDB can now be loaded. Their text headers caused an error.
+- `preprocess_structure(keep_nucleic_acids=False)` now removes DNA and RNA. It previously had no effect.
+- `calculate_p_dist` now warns about unknown elements, as `calculate_saxs_profile` does.
+- The validation tests compared intensities at slightly different q values when the experimental ones were not evenly spaced.
+- Broken and outdated links to the repositories of the ecosystem.
 
 ## [0.1.12] - 2026-12-30
 

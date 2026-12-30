@@ -13,7 +13,7 @@
 
 **synth-saxs** is a lightweight Python library for simulating Small-Angle X-ray Scattering (SAXS) profiles from protein coordinates.
 
-Extracted from the [synth-pdb](https://github.com/elkins/synth-pdb) ecosystem, it provides a physically grounded, education-focused engine for reciprocal space simulation.
+Extracted from the [synth-pdb](https://github.com/elkins-lab/synth-pdb) ecosystem, it provides a physically grounded, education-focused engine for reciprocal space simulation.
 
 ---
 
@@ -37,9 +37,9 @@ Extracted from the [synth-pdb](https://github.com/elkins/synth-pdb) ecosystem, i
 
 Experience **synth-saxs** directly in your browser:
 
-- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins/synth-saxs/blob/main/examples/interactive_tutorials/saxs_profile_generation.ipynb) **SAXS Profile Generation** — Learn how to compute I(q) from coordinates and perform Kratky analysis.
-- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins/synth-saxs/blob/main/examples/interactive_tutorials/hydration_shell_analysis.ipynb) **Hydration Shell Analysis** — Interactive visualization of solvent contrast and its effect on perceived protein size.
-- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins/synth-saxs/blob/main/examples/interactive_tutorials/end_to_end_validation.ipynb) **End-to-End Validation** — Compare synthetic SAXS data against experimental benchmarks.
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/saxs_profile_generation.ipynb) **SAXS Profile Generation** — Learn how to compute I(q) from coordinates and perform Kratky analysis.
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/hydration_shell_analysis.ipynb) **Hydration Shell Analysis** — Interactive visualization of solvent contrast and its effect on perceived protein size.
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/end_to_end_validation.ipynb) **End-to-End Validation** — Compare synthetic SAXS data against experimental benchmarks.
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/synth_suite_bridge.ipynb) **Synth Suite Bridge** — Demonstrate how to seamlessly link `synth-pdb` structure generation with `synth-saxs`.
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/hiv1_rt_hinge_motion.ipynb) **Allosteric Hinge Motions** — Use $P(r)$ distance distributions to detect conformational changes in HIV-1 RT.
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/interactive_sandbox.ipynb) **Interactive Sandbox** — Real-time SAXS profile manipulation.
@@ -78,6 +78,9 @@ synth-saxs protein.pdb --plot report.png --plot-type kratky
 
 # Advanced modeling (Hydration Shell + P(r) distribution)
 synth-saxs protein.pdb --shell-density 0.03 --p-dist pr.png --p-dist-dat pr.dat
+
+# Fit to experimental data (SASBDB files often give q in 1/nm)
+synth-saxs protein.pdb --fit SASDAB2.dat --q-unit nm --plot fit.png
 ```
 
 ### CLI Arguments
@@ -85,6 +88,8 @@ synth-saxs protein.pdb --shell-density 0.03 --p-dist pr.png --p-dist-dat pr.dat
 - `--output`: Save $I(q)$ data to a `.dat` file.
 - `--plot`: Path to save a SAXS report image.
 - `--shell-density`: Excess hydration shell density (default: 0.0).
+- `--fit`: Path to an experimental `.dat` file to fit against.
+- `--q-unit`: Unit of $q$ in the `--fit` file: `A` for 1/Å (default) or `nm` for 1/nm.
 - `--p-dist`: Save a plot of the $P(r)$ distribution.
 - `--p-dist-dat`: Save raw $P(r)$ data to a `.dat` file.
 
@@ -143,16 +148,16 @@ For detailed information on how the engine was validated against peer-reviewed e
 
 This library is part of the **synth-pdb ecosystem** for synthetic biophysics data generation:
 
-- [synth-pdb](https://github.com/elkins/synth-pdb) — Core protein structure generator (CLI + API)
-- [synth-nmr](https://github.com/elkins/synth-nmr) — NMR observables simulator
-- [synth-cryo-em](https://github.com/elkins/synth-cryo-em) — Cryo-EM density map simulator
-- [synth-dynamics](https://github.com/georgeelkins/synth-dynamics) — ANM/Langevin dynamics engine
-- [diff-biophys](https://github.com/elkins/diff-biophys) — Differentiable JAX biophysics kernels
-- [diff-ensemble](https://github.com/elkins/diff-ensemble) — IDP structural ensemble generator
+- [synth-pdb](https://github.com/elkins-lab/synth-pdb) — Core protein structure generator (CLI + API)
+- [synth-nmr](https://github.com/elkins-lab/synth-nmr) — NMR observables simulator
+- [synth-cryo-em](https://github.com/elkins-lab/synth-cryo-em) — Cryo-EM density map simulator
+- [synth-dynamics](https://github.com/elkins-lab/synth-dynamics) — ANM/Langevin dynamics engine
+- [diff-biophys](https://github.com/elkins-lab/diff-biophys) — Differentiable JAX biophysics kernels
+- [diff-ensemble](https://github.com/elkins-lab/diff-ensemble) — IDP structural ensemble generator
 
 ## Contributing
 
-Contributions are welcome! Please open an issue or pull request on [GitHub](https://github.com/elkins/synth-saxs). The project uses `ruff` for linting/formatting and `mypy` for type checking — run `pre-commit run --all-files` before submitting.
+Contributions are welcome! Please open an issue or pull request on [GitHub](https://github.com/elkins-lab/synth-saxs). The project uses `ruff` for linting/formatting and `mypy` for type checking — run `pre-commit run --all-files` before submitting.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for more details.
 
@@ -174,7 +179,7 @@ If you use synth-saxs in your research, please cite:
   author  = {Elkins, George},
   title   = {synth-saxs: SAXS profile simulation from protein coordinates},
   year    = {2026},
-  url     = {https://github.com/elkins/synth-saxs},
-  version = {0.1.10}
+  url     = {https://github.com/elkins-lab/synth-saxs},
+  version = {0.1.12}
 }
 ```

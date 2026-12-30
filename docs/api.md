@@ -9,6 +9,7 @@
         - add_noise
         - SaxsSimulator
         - export_saxs_profile
+        - preprocess_structure
 
 ::: synth_saxs.visualization
     options:

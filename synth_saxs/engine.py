@@ -126,7 +126,80 @@ FORM_FACTOR_COEFFS: dict[str, dict[str, Any]] = {
         "c": 1.3041,
         "volume": 10.0,
     },
+    # The displaced volumes of the elements below are those used by FoXS
+    # (Schneidman-Duhovny et al., 2013, Biophys. J. 105, 962-974).
+    "F": {
+        "a": [3.5392, 2.6412, 1.517, 1.0243],
+        "b": [10.2825, 4.2944, 0.2615, 26.1476],
+        "c": 0.2776,
+        "volume": 4.19,
+    },
+    "K": {
+        "a": [8.2186, 7.4398, 1.0519, 0.8659],
+        "b": [12.7949, 0.7748, 213.187, 41.6841],
+        "c": 1.4228,
+        "volume": 9.0,
+    },
+    "CA": {
+        "a": [8.6266, 7.3873, 1.5899, 1.0211],
+        "b": [10.4421, 0.6599, 85.7484, 178.437],
+        "c": 1.3751,
+        "volume": 9.0,
+    },
+    "MN": {
+        "a": [11.2819, 7.3573, 3.0193, 2.2441],
+        "b": [5.3409, 0.3432, 17.8674, 83.7543],
+        "c": 1.0896,
+        "volume": 9.0,
+    },
+    "CO": {
+        "a": [12.2841, 7.3409, 4.0034, 2.3488],
+        "b": [4.2791, 0.2784, 13.5359, 71.1692],
+        "c": 1.0118,
+        "volume": 9.0,
+    },
+    "NI": {
+        "a": [12.8376, 7.292, 4.4438, 2.38],
+        "b": [3.8785, 0.2565, 12.1763, 66.3421],
+        "c": 1.0341,
+        "volume": 9.0,
+    },
+    "CU": {
+        "a": [13.338, 7.1676, 5.6158, 1.6735],
+        "b": [3.5828, 0.247, 11.3966, 64.8126],
+        "c": 1.191,
+        "volume": 9.0,
+    },
+    "SE": {
+        "a": [17.0006, 5.8196, 3.9731, 4.3543],
+        "b": [2.4098, 0.2726, 15.2372, 43.8163],
+        "c": 2.8409,
+        "volume": 9.0,
+    },
+    "BR": {
+        "a": [17.1789, 5.2358, 5.6377, 3.9851],
+        "b": [2.1723, 16.5796, 0.2609, 41.4328],
+        "c": 2.9557,
+        "volume": 9.0,
+    },
+    "I": {
+        "a": [20.1472, 18.9949, 7.5138, 2.2735],
+        "b": [4.347, 0.3814, 27.766, 66.8776],
+        "c": 4.0712,
+        "volume": 11.47,
+    },
 }
+# Deuterium has the same electron density as hydrogen, so X-rays do not distinguish them.
+FORM_FACTOR_COEFFS["D"] = FORM_FACTOR_COEFFS["H"]
+
+
+def _get_coefficients(element: str) -> dict[str, Any]:
+    """Look up an element's coefficients, falling back to carbon with a warning."""
+    element = element.upper()
+    if element not in FORM_FACTOR_COEFFS:
+        logger.warning(f"Unknown element '{element}'. Falling back to Carbon ('C') form factors.")
+        element = "C"
+    return FORM_FACTOR_COEFFS[element]
 
 
 def get_form_factor(element: str, q: np.ndarray) -> np.ndarray:
@@ -139,12 +212,7 @@ def get_form_factor(element: str, q: np.ndarray) -> np.ndarray:
     Returns:
         np.ndarray: Form factor values for each q.
     """
-    element = element.upper()
-    if element not in FORM_FACTOR_COEFFS:
-        logger.warning(f"Unknown element '{element}'. Falling back to Carbon ('C') form factors.")
-        element = "C"
-
-    coeffs = FORM_FACTOR_COEFFS[element]
+    coeffs = _get_coefficients(element)
     s2 = (q / (4 * np.pi)) ** 2
 
     f = np.full_like(q, coeffs["c"])
@@ -431,12 +499,10 @@ def calculate_p_dist(
 
     # Weight by scattering power at q=0: f_i(0) * f_j(0)
     elements = structure.element
-    f0 = []
-    for elem in elements:
-        coeffs = FORM_FACTOR_COEFFS.get(elem.upper(), FORM_FACTOR_COEFFS["C"])
-        f0_val = sum(coeffs["a"]) + coeffs["c"]
-        f0.append(f0_val)
-    f0_arr = np.array(f0)
+    f0_arr = np.zeros(n_atoms)
+    for elem in np.unique(elements):
+        coeffs = _get_coefficients(elem)
+        f0_arr[elements == elem] = sum(coeffs["a"]) + coeffs["c"]
 
     weights = f0_arr[triu_i] * f0_arr[triu_j]
 
@@ -471,25 +537,17 @@ def preprocess_structure(
     """Safely preprocess a structure for SAXS simulation.
 
     This function removes common crystallization buffers and water molecules
-    that should not be included in the protein/complex scattering profile,
-    while explicitly preserving DNA and RNA chains if requested.
+    that should not be included in the protein/complex scattering profile.
+    Everything else is kept, including ligands and cofactors (e.g. ATP, heme, zinc).
 
     Args:
         structure: The input Biotite AtomArray.
-        keep_nucleic_acids: If True, explicitly preserves DNA and RNA chains.
+        keep_nucleic_acids: If False, DNA and RNA residues are also removed.
 
     Returns:
         struc.AtomArray: The filtered structure.
     """
-    # 1. Start with canonical amino acids
-    mask = struc.filter_amino_acids(structure)
-
-    # 2. Add nucleic acids if requested
-    if keep_nucleic_acids:
-        mask = mask | struc.filter_nucleotides(structure)
-
-    # 3. Alternatively, if we just want to remove specific bad actors:
-    # A more robust way in SAXS is to keep everything EXCEPT known buffers/water,
+    # Keep everything EXCEPT known buffers/water,
     # because proteins might have functional ligands (e.g. ATP, Heme, Zinc).
     # Let's define common unwanted hetero residues:
     unwanted_res_names = {
@@ -507,16 +565,12 @@ def preprocess_structure(
         "MG",
     }
 
-    # Create a mask that keeps everything EXCEPT the unwanted residues
-    robust_mask = np.ones(structure.array_length(), dtype=bool)
-    for i, res_name in enumerate(structure.res_name):
-        if res_name in unwanted_res_names:
-            robust_mask[i] = False
+    mask = ~np.isin(structure.res_name, list(unwanted_res_names))
+    if not keep_nucleic_acids:
+        mask &= ~struc.filter_nucleotides(structure)
 
-    # If the user explicitly wants to drop non-amino/nucleic acids, they can do so themselves.
-    # But for a default safe SAXS prep, stripping explicit solvent and common buffers is best.
     if isinstance(structure, struc.AtomArrayStack):
-        filtered = structure[:, robust_mask]
+        filtered = structure[:, mask]
     else:
-        filtered = structure[robust_mask]
+        filtered = structure[mask]
     return filtered
