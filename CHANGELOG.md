@@ -7,8 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.12] - 2026-12-30
+
 ### Added
 - The tutorials are now readable pages on the documentation site, with results and plots. The Tutorials link on the home page previously led nowhere.
+- A link to a joint tutorial with synth-xtal, which compares the SAXS curve of lysozyme with its crystal diffraction.
 
 ### Fixed
 - The Synth Suite Bridge tutorial failed in Colab, because it did not install OpenMM.
