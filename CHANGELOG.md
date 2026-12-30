@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A tutorial that fits a calculated profile to a real measurement of lysozyme, and tests what the fit tells you with wrong models.
 
 ### Fixed
+- On Python 3.14, NumPy 2.3.2 or later is now required. Older versions of NumPy do not support Python 3.14, and can silently give wrong profiles.
 - A reference for the solvent model that could not be found was replaced.
 - The validation tests used a correlation, which wrong structures also pass. They now compare the fits of right and wrong structures. The skipped test of myoglobin in fact used catalase, and now runs.
 - The Interactive Sandbox tutorial used total instead of excess densities for the hydration shell, which made the solvent density negative. It now also uses all atoms instead of only the C-alpha atoms.
