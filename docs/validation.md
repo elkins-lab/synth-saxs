@@ -7,8 +7,8 @@ This document details the validation of the **synth-saxs** simulation engine aga
 To verify the accuracy of the Debye-based scattering simulation and the solvent subtraction model, we compare synthetic profiles generated from crystal structures (PDB) against experimental data from the **Small Angle Scattering Biological Data Bank (SASBDB)**.
 
 ### Assessment Criteria
-*   **Correlation Coefficient ($\rho$):** Calculated on the log-intensity scale (standard for SAXS) in the primary scattering range ($q < 0.3 \text{ \AA}^{-1}$).
-*   **Primary Range:** $q < 0.3 \text{ \AA}^{-1}$ captures the Guinier regime ($R_g$) and the first few form factor features, which are most sensitive to the overall protein fold.
+*   **Correlation Coefficient ($\rho$):** Calculated on the log-intensity scale (standard for SAXS) in the primary scattering range ($q < 0.3 \text{ Å}^{-1}$).
+*   **Primary Range:** $q < 0.3 \text{ Å}^{-1}$ captures the Guinier regime ($R_g$) and the first few form factor features, which are most sensitive to the overall protein fold.
 
 ## Validation Results
 
@@ -27,7 +27,7 @@ To verify the accuracy of the Debye-based scattering simulation and the solvent 
 The high correlation ($> 0.97$) across different protein folds demonstrates that:
 1.  **Atomic form factors** (*International Tables for Crystallography*, Vol. C) are correctly implemented.
 2.  **Solvent subtraction** (Pavlov & Svergun, 1997) accurately models the contrast effect of the displaced water volume.
-3.  **Hydration shell** modeling (standard excess density of $0.03 \text{ e/}\text{\AA}^3$) provides a physically grounded improvement to the fit.
+3.  **Hydration shell** modeling (standard excess density of $0.03 \text{ e/Å}^3$) provides a physically grounded improvement to the fit.
 
 The slight deviations from 1.0 correlation are expected due to:
 *   Experimental noise in the SASBDB datasets.
