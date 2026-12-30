@@ -42,6 +42,12 @@ def main() -> None:
         "--no-solvent", action="store_false", dest="include_solvent", help="Disable solvent model."
     )
     parser.add_argument("--fit", help="Path to experimental .dat file to fit against.")
+    parser.add_argument(
+        "--q-unit",
+        choices=["A", "nm"],
+        default="A",
+        help="Unit of q in the --fit file: A (1/Angstrom, default) or nm (1/nm, common in SASBDB).",
+    )
     parser.add_argument("--plot", help="Output path for the SAXS plot (e.g. report.png).")
     parser.add_argument(
         "--plot-type",
@@ -81,7 +87,7 @@ def main() -> None:
         exp_data = None
         if args.fit:
             logger.info(f"Fitting to experimental data from {args.fit}...")
-            q_exp, i_exp, err_exp = load_experimental_data(args.fit)
+            q_exp, i_exp, err_exp = load_experimental_data(args.fit, q_unit=args.q_unit)
             i_calc_interp = interpolate_profile(q_exp, q, intensity)
             c, k, chi_sq = fit_profile(i_exp, err_exp, i_calc_interp)
             logger.info(f"Fit Results: c_scale = {c:.4e}, k_offset = {k:.4e}, chi^2 = {chi_sq:.4f}")

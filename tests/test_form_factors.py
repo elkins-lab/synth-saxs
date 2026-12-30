@@ -17,6 +17,17 @@ ATOMIC_NUMBERS = {
     "CL": 17,
     "FE": 26,
     "ZN": 30,
+    "D": 1,
+    "F": 9,
+    "K": 19,
+    "CA": 20,
+    "MN": 25,
+    "CO": 27,
+    "NI": 28,
+    "CU": 29,
+    "SE": 34,
+    "BR": 35,
+    "I": 53,
 }
 
 
@@ -38,7 +49,7 @@ def test_form_factor_decreases_with_angle(element: str) -> None:
 
 
 # Values at q = 0.5, 2 and 4, calculated with gemmi 0.7.5 from its International Tables (1992)
-# coefficients of neutral atoms
+# coefficients of neutral atoms (from fluorine down: from the same table in gemmi's source)
 REFERENCE = {
     "C": [5.839, 4.165, 2.362],
     "N": [6.854, 5.234, 3.032],
@@ -50,6 +61,16 @@ REFERENCE = {
     "CL": [16.686, 13.291, 9.256],
     "FE": [25.550, 21.486, 16.178],
     "ZN": [29.613, 25.774, 20.104],
+    "F": [8.882, 7.409, 4.785],
+    "K": [18.468, 14.968, 10.561],
+    "CA": [19.398, 15.454, 11.280],
+    "MN": [24.530, 20.427, 15.257],
+    "CO": [26.568, 22.552, 17.129],
+    "NI": [27.584, 23.623, 18.102],
+    "CU": [28.644, 25.026, 19.231],
+    "SE": [33.535, 28.750, 22.719],
+    "BR": [34.543, 29.651, 23.267],
+    "I": [52.299, 45.067, 35.769],
 }
 
 

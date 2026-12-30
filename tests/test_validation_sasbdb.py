@@ -4,24 +4,7 @@ import biotite.structure.io.pdb as pdb_io
 import numpy as np
 import pytest
 
-from synth_saxs import calculate_saxs_profile
-
-
-def _load_sasbdb_dat(path):
-    """Robust parser for SASBDB .dat files."""
-    exp_data = []
-    with open(path) as f:
-        for line in f:
-            parts = line.split()
-            if not parts:
-                continue
-            try:
-                row = [float(x) for x in parts]
-                if len(row) >= 2:
-                    exp_data.append(row)
-            except ValueError:
-                continue
-    return np.array(exp_data)
+from synth_saxs import calculate_saxs_profile, interpolate_profile, load_experimental_data
 
 
 def _validate_against_sasbdb(pdb_code, sasbdb_code, q_max_fit=0.3):
@@ -36,13 +19,8 @@ def _validate_against_sasbdb(pdb_code, sasbdb_code, q_max_fit=0.3):
 
         pytest.skip(f"Data for {sasbdb_code} or {pdb_code} not found.")
 
-    # 1. Load Experimental Data
-    exp_data = _load_sasbdb_dat(data_path)
-    q_exp_nm = exp_data[:, 0]
-    i_exp = exp_data[:, 1]
-
-    # Convert q from nm^-1 to A^-1 (1 nm^-1 = 0.1 A^-1)
-    q_exp_a = q_exp_nm / 10.0
+    # 1. Load Experimental Data (these SASBDB files are in nm^-1)
+    q_exp_a, i_exp, _ = load_experimental_data(data_path, q_unit="nm")
 
     # 2. Load PDB and Calculate Synthetic Profile
     pdb_file = pdb_io.PDBFile.read(pdb_path)
@@ -51,13 +29,11 @@ def _validate_against_sasbdb(pdb_code, sasbdb_code, q_max_fit=0.3):
     protein = structure[~structure.hetero]
 
     # Calculate synthetic profile
-    _, i_synth = calculate_saxs_profile(
-        protein,
-        q_min=q_exp_a.min(),
-        q_max=q_exp_a.max(),
-        n_points=len(q_exp_a),
-        hydration_shell_density=0.03,
+    q_calc, i_calc = calculate_saxs_profile(
+        protein, q_max=q_max_fit, n_points=101, hydration_shell_density=0.03
     )
+    # The experimental q values are not always evenly spaced, so interpolate onto them
+    i_synth = interpolate_profile(q_exp_a, q_calc, i_calc)
 
     # 3. Assessment: Correlation Coefficient
     # Focus on scientifically relevant range (q < q_max_fit)

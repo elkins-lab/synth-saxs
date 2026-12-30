@@ -158,13 +158,9 @@ def test_preprocess_structure():
     assert "ALA" in filtered.res_name
     assert "DG" in filtered.res_name
 
-    # 2. Test without keep_nucleic_acids (although our robust mask keeps it anyway unless it's in the unwanted list)
-    # Actually, the robust mask we implemented keeps EVERYTHING except unwanted_res_names.
-    # So keep_nucleic_acids=False will still keep 'DG' because 'DG' is not in unwanted_res_names.
-    # The mask implementation uses robust_mask. Let's verify the logic we wrote.
+    # 2. Test that nucleic acids are removed on request
     filtered_no_na = preprocess_structure(atoms, keep_nucleic_acids=False)
-    assert len(filtered_no_na) == 3
-    assert "DG" in filtered_no_na.res_name
+    assert list(filtered_no_na.res_name) == ["ALA", "TRP"]
 
 
 def test_physics_guinier():
