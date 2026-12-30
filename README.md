@@ -38,9 +38,10 @@ Extracted from the [synth-pdb](https://github.com/elkins-lab/synth-pdb) ecosyste
 Experience **synth-saxs** directly in your browser:
 
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/saxs_profile_generation.ipynb) **SAXS Profile Generation** — Learn how to compute I(q) from coordinates and perform Kratky analysis.
-- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/hydration_shell_analysis.ipynb) **Hydration Shell Analysis** — Interactive visualization of solvent contrast and its effect on perceived protein size.
-- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/end_to_end_validation.ipynb) **End-to-End Validation** — Compare synthetic SAXS data against experimental benchmarks.
-- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/synth_suite_bridge.ipynb) **Synth Suite Bridge** — Demonstrate how to seamlessly link `synth-pdb` structure generation with `synth-saxs`.
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/fitting_experimental_data.ipynb) **Fitting Experimental Data** — Compare a calculated profile with a real measurement of lysozyme, and test what the fit tells you.
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/hydration_shell_analysis.ipynb) **Hydration Shell Analysis** — See how the density of the hydration shell changes the profile, and what the simple model leaves out.
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/end_to_end_validation.ipynb) **One Protein, Four Techniques** — Simulate NMR, SAXS, AFM and cryo-EM data for one protein.
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/synth_suite_bridge.ipynb) **Synth Suite Bridge** — Generate a peptide in two shapes with `synth-pdb`, and compare their profiles.
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/hiv1_rt_hinge_motion.ipynb) **Allosteric Hinge Motions** — Use $P(r)$ distance distributions to detect conformational changes in HIV-1 RT.
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/interactive_sandbox.ipynb) **Interactive Sandbox** — Real-time SAXS profile manipulation.
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/idp_vs_folded.ipynb) **IDPs vs Folded Proteins** — Contrast a folded protein with an ensemble of a disordered one.
@@ -131,6 +132,7 @@ plot_p_dist(r, pr, output_path="p_dist.png")
 ### 4. Visualization
 ```python
 from synth_saxs import plot_saxs_results
+
 plot_saxs_results(q, I, plot_type="all", output_path="saxs_report.png")
 ```
 

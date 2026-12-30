@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- A tutorial that fits a calculated profile to a real measurement of lysozyme, and tests what the fit tells you with wrong models.
+
+### Fixed
+- The Interactive Sandbox tutorial used total instead of excess densities for the hydration shell, which made the solvent density negative. It now also uses all atoms instead of only the C-alpha atoms.
+- The Hydration Shell Analysis tutorial claimed that the shell parameter makes the protein appear larger. In the model of `synth-saxs`, it does not. It also counted the crystal waters as protein.
+- The Synth Suite Bridge tutorial produced a structure with overlapping residues. It now compares two sound structures of a peptide.
+- The End-to-End Validation tutorial fitted a profile to itself, which validates nothing. It is now called One Protein, Four Techniques, and shows the whole protein in the AFM image.
+- The SAXS Profile Generation tutorial included crystal waters in the command-line fit, which gave a much worse fit than the Python one.
+- The Allosteric Hinge Motions tutorial overstated the effect of DNA on the intensity. It now also tests how much of the difference comes from the thumb.
+- Two tutorials created a folder named `1AKI.pdb`, and failed if a file of that name existed.
+
 ## [0.1.13] - 2026-12-30
 
 ### Added
