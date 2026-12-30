@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Instructions to install the package with conda, from Bioconda.
+
 ## [0.1.12] - 2026-12-30
 
 ### Added

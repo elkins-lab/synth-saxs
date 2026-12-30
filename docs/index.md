@@ -17,7 +17,13 @@ Extracted from the [synth-pdb](https://github.com/elkins/synth-pdb) ecosystem, i
 
 ### Installation
 ```bash
-pip install synth-saxs[viz]
+pip install "synth-saxs[viz]"
+```
+
+Or with conda, from [Bioconda](https://bioconda.github.io/recipes/synth-saxs/README.html):
+
+```bash
+conda install -c conda-forge -c bioconda synth-saxs matplotlib
 ```
 
 ### Basic Usage
