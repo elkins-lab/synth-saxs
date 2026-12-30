@@ -43,6 +43,7 @@ Experience **synth-saxs** directly in your browser:
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/hiv1_rt_hinge_motion.ipynb) **Allosteric Hinge Motions** — Use $P(r)$ distance distributions to detect conformational changes in HIV-1 RT.
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/interactive_sandbox.ipynb) **Interactive Sandbox** — Real-time SAXS profile manipulation.
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-saxs/blob/main/examples/interactive_tutorials/idp_vs_folded.ipynb) **IDPs vs Folded Proteins** — Contrasting scattering profiles of rigid and disordered proteins.
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/synth-xtal/blob/main/examples/interactive_tutorials/06_solution_and_crystal.ipynb) **[Solution and Crystal](https://elkins-lab.github.io/synth-xtal/tutorials/06_solution_and_crystal/)** — Compare the SAXS curve of lysozyme with its crystal diffraction, using [synth-xtal](https://github.com/elkins-lab/synth-xtal).
 
 ## Installation
 ```bash

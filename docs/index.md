@@ -40,3 +40,4 @@ plot_saxs_results(q, intensity, plot_type="all")
 *   [Scientific Rationale](science.md): The physics and mathematics behind the engine.
 *   [Validation Report](validation.md): Comparison against experimental SASBDB data.
 *   [Tutorials](tutorials/index.md): Step-by-step guides for common workflows.
+*   [Solution and Crystal](https://elkins-lab.github.io/synth-xtal/tutorials/06_solution_and_crystal/): A joint tutorial with [synth-xtal](https://github.com/elkins-lab/synth-xtal), which simulates X-ray crystallography data.
