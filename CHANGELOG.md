@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Corrected the atomic form factor of chlorine. It was 7 electrons at q = 0 instead of 17, and too small at all angles. **This changes profiles of structures that contain chlorine**, including chloride ions. Other elements are not affected.
+
 ## [0.1.10] - 2026-06-28
 
 ### Fixed
