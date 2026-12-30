@@ -20,12 +20,13 @@ nav:
   - Tutorials:
       - Overview: tutorials/index.md
       - SAXS Profile Generation: tutorials/saxs_profile_generation.ipynb
+      - Fitting Experimental Data: tutorials/fitting_experimental_data.ipynb
       - Hydration Shell Analysis: tutorials/hydration_shell_analysis.ipynb
       - Interactive Sandbox: tutorials/interactive_sandbox.ipynb
       - Synth Suite Bridge: tutorials/synth_suite_bridge.ipynb
       - IDPs vs Folded Proteins: tutorials/idp_vs_folded.ipynb
       - Allosteric Hinge Motions: tutorials/hiv1_rt_hinge_motion.ipynb
-      - End-to-End Validation: tutorials/end_to_end_validation.ipynb
+      - One Protein, Four Techniques: tutorials/end_to_end_validation.ipynb
   - Security Policy: SECURITY.md
 
 markdown_extensions:

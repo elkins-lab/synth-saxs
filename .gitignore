@@ -46,3 +46,6 @@ venv.env/
 # Documentation
 site/
 _version.py
+
+# mkdocs-jupyter cache
+.cache/
