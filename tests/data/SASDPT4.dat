@@ -1,5 +1,5 @@
-Sample description: 
-Parent(s): 1-L-X2_B1pt0_B5pt0-Gt.dat 10-L-X9_SS-Gt.dat 2-L-X3_SS-bio-Gt.dat 3-L-X10_SS-Gt.dat 4-L-X4_SS-B6pt0-RR-Gt.dat 5-L-X3_SS-RR-Gt.dat 6-L-X5_B5pt22-Gt.dat 7-L-X5_B6pt0-RR-Gt.dat 8-L-X7_B5pt0-Gt.dat 9-L-X1_SS-Gt.dat     
+Sample description:
+Parent(s): 1-L-X2_B1pt0_B5pt0-Gt.dat 10-L-X9_SS-Gt.dat 2-L-X3_SS-bio-Gt.dat 3-L-X10_SS-Gt.dat 4-L-X4_SS-B6pt0-RR-Gt.dat 5-L-X3_SS-RR-Gt.dat 6-L-X5_B5pt22-Gt.dat 7-L-X5_B6pt0-RR-Gt.dat 8-L-X7_B5pt0-Gt.dat 9-L-X1_SS-Gt.dat
  5.000000e-003  1.094313e+000  1.424047e-001
  1.000000e-002  1.050956e+000  6.019149e-003
  1.500000e-002  1.044258e+000  3.474175e-003
@@ -211,10 +211,10 @@ parent: 6-L-X5_B5pt22-Gt.dat
 parent: 7-L-X5_B6pt0-RR-Gt.dat
 parent: 8-L-X7_B5pt0-Gt.dat
 parent: 9-L-X1_SS-Gt.dat
-parent: 
-parent: 
-parent: 
-parent: 
-parent: 
+parent:
+parent:
+parent:
+parent:
+parent:
 creator: datcombine
 creator-version: 13696 (r13696)

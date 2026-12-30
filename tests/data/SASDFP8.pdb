@@ -11,7 +11,7 @@ REMARK 265 EXPERIMENTAL DETAILS :
 REMARK 265  Template file name       : 5a25_monomer.pdb
 REMARK 265  Number of atoms          :     2113
 REMARK 265  Fineness of template     :        1.727
-REMARK 265  Created enantiomorph     : no 
+REMARK 265  Created enantiomorph     : no
 REMARK 265  Transformation matrix    :      -0.5540      0.7694     -0.3180      0.0000
 REMARK 265                                   0.5521      0.0536     -0.8320      0.0000
 REMARK 265                                  -0.6231     -0.6365     -0.4545      0.0000

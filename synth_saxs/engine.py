@@ -263,6 +263,8 @@ def _hydrogens_of_residue(res_name: str) -> dict[str, int]:
         residue = struc_info.residue(res_name)
     except KeyError:
         return {}
+    if residue.bonds is None:
+        return {}
     counts: dict[str, int] = {}
     for i, j, _ in residue.bonds.as_array():
         for heavy, hydrogen in ((i, j), (j, i)):
@@ -444,7 +446,7 @@ class _ScatteringModel:
 def _check_coordinates(structure: struc.AtomArray) -> struc.AtomArray:
     """Return a single model with valid coordinates."""
     if structure.coord.ndim == 3:
-        structure = structure[0]
+        structure = cast(struc.AtomArray, structure[0])
     if structure.coord.ndim != 2 or structure.coord.shape[1] != 3:
         raise ValueError("structure coordinates must have shape (n_atoms, 3).")
     if not np.all(np.isfinite(structure.coord)):
