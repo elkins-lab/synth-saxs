@@ -17,10 +17,33 @@ nav:
   - API Reference: api.md
   - Science: science.md
   - Scientific Validation: validation.md
+  - Tutorials:
+      - Overview: tutorials/index.md
+      - SAXS Profile Generation: tutorials/saxs_profile_generation.ipynb
+      - Hydration Shell Analysis: tutorials/hydration_shell_analysis.ipynb
+      - Interactive Sandbox: tutorials/interactive_sandbox.ipynb
+      - Synth Suite Bridge: tutorials/synth_suite_bridge.ipynb
+      - End-to-End Validation: tutorials/end_to_end_validation.ipynb
   - Security Policy: SECURITY.md
+
+# Not shown until their content is corrected
+exclude_docs: |
+  tutorials/idp_vs_folded.ipynb
+  tutorials/hiv1_rt_hinge_motion.ipynb
+
+markdown_extensions:
+  - admonition
+  - pymdownx.arithmatex:
+      generic: true
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
 
 plugins:
   - search
+  - mkdocs-jupyter:
+      execute: false
   - mkdocstrings:
       handlers:
         python:

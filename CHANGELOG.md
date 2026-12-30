@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Five of the tutorials are now readable pages on the documentation site, with results and plots. The Tutorials link on the home page previously led nowhere.
+
+### Fixed
+- The Synth Suite Bridge tutorial failed in Colab, because it did not install OpenMM.
+- The End-to-End Validation tutorial failed with current versions of its libraries.
+- Equations in the documentation are now displayed as equations.
+
 ## [0.1.11] - 2026-12-30
 
 ### Fixed

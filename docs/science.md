@@ -8,6 +8,7 @@ The total scattering intensity $I(q)$ of a molecule in a vacuum is computed by s
 $$I_{vac}(q) = \sum_i \sum_j f_i(q) f_j(q) \frac{\sin(q r_{ij})}{q r_{ij}}$$
 
 Where:
+
 - $q$ is the momentum transfer magnitude ($q = \frac{4\pi \sin(\theta)}{\lambda}$).
 - $r_{ij}$ is the Euclidean distance between atom $i$ and atom $j$.
 - $f_i(q)$ is the atomic scattering factor for atom $i$.
@@ -29,6 +30,7 @@ We use the established **Pavlov & Svergun (1997)** model for solvent subtraction
 $$f_{eff}(q) = f_{vac}(q) - \rho_{sol} V_i \exp\left(-\frac{q^2 V_i^{2/3}}{10}\right)$$
 
 Where:
+
 - $\rho_{sol}$ is the electron density of the bulk solvent (e.g., $334 e nm^{-3}$ for water).
 - $V_i$ is the excluded volume of atom $i$.
 
@@ -49,6 +51,7 @@ By plotting $\ln(I(q))$ against $q^2$ (a **Guinier Plot**), the $y$-intercept gi
 
 ### The Kratky Plot
 A **Kratky Plot** displays $q^2 \cdot I(q)$ versus $q$.
+
 - **Folded proteins** exhibit a distinct bell-shaped peak, as the intensity falls off rapidly according to Porod's Law ($I(q) \propto q^{-4}$).
 - **Unfolded or highly flexible proteins** lack a well-defined boundary, causing the curve to plateau or rise at higher $q$ values.
 
@@ -57,6 +60,6 @@ A **Kratky Plot** displays $q^2 \cdot I(q)$ versus $q$.
 ## 4. Limits of Validity
 While `synth-saxs` provides a highly accurate O(N²) calculation, users should be aware of the underlying physical assumptions:
 
-1. **High $q$ Deviations ($q > 0.5 \AA^{-1}$):** The Pavlov & Svergun implicit solvent model assumes a uniform bulk hydration shell. At wide angles (high $q$), the scattering becomes sensitive to the *explicit* structured water molecules bound to the protein surface. For atomic-resolution wide-angle scattering (WAXS), explicit molecular dynamics simulations of the hydration shell are required.
+1. **High $q$ Deviations ($q > 0.5 \text{ Å}^{-1}$):** The Pavlov & Svergun implicit solvent model assumes a uniform bulk hydration shell. At wide angles (high $q$), the scattering becomes sensitive to the *explicit* structured water molecules bound to the protein surface. For atomic-resolution wide-angle scattering (WAXS), explicit molecular dynamics simulations of the hydration shell are required.
 2. **Missing Hydrogens:** The simulation accuracy is dependent on the completeness of the input structure. If hydrogens are missing, the total electron density is under-represented, which will severely skew $I(0)$ and slightly alter the overall curve shape. Ensure your structures are fully protonated before calculation.
 3. **Static Representation:** A single PDB file is a static snapshot. Real SAXS data is an ensemble average over all conformational states in solution. For flexible proteins, calculating the profile of a single structure will fail to capture the solution reality. We recommend integrating `synth-saxs` with ensemble generators for these cases.
