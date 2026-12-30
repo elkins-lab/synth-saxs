@@ -37,8 +37,31 @@ def test_form_factor_decreases_with_angle(element: str) -> None:
     assert np.all(f > 0)
 
 
-def test_chlorine_away_from_zero_angle() -> None:
-    """Values calculated with gemmi 0.7.5 from its International Tables (1992) coefficients."""
-    q = np.array([0.1, 0.3, 0.5, 1.0, 2.0, 4.0])
-    expected = [16.9877, 16.8858, 16.6864, 15.8250, 13.2908, 9.2563]
-    np.testing.assert_allclose(get_form_factor("CL", q), expected, atol=1e-3)
+# Values at q = 0.5, 2 and 4, calculated with gemmi 0.7.5 from its International Tables (1992)
+# coefficients of neutral atoms
+REFERENCE = {
+    "C": [5.839, 4.165, 2.362],
+    "N": [6.854, 5.234, 3.032],
+    "O": [7.871, 6.318, 3.856],
+    "NA": [10.717, 8.894, 6.614],
+    "MG": [11.679, 9.334, 7.223],
+    "P": [14.650, 11.368, 8.375],
+    "S": [15.668, 12.295, 8.773],
+    "CL": [16.686, 13.291, 9.256],
+    "FE": [25.550, 21.486, 16.178],
+    "ZN": [29.613, 25.774, 20.104],
+}
+
+
+@pytest.mark.parametrize("element", sorted(REFERENCE))
+def test_values_away_from_zero_angle(element: str) -> None:
+    f = get_form_factor(element, np.array([0.5, 2.0, 4.0]))
+    np.testing.assert_allclose(f, REFERENCE[element], atol=5e-3)
+
+
+def test_hydrogen_is_a_free_atom() -> None:
+    """The form factor of a free hydrogen atom has an exact solution."""
+    q = np.linspace(0, 4, 41)
+    bohr_radius = 0.529177
+    exact = (1 + (q * bohr_radius / 2) ** 2) ** -2
+    np.testing.assert_allclose(get_form_factor("H", q), exact, atol=1e-3)

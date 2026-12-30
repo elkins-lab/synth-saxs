@@ -8,7 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
-- Corrected the atomic form factor of chlorine. It was 7 electrons at q = 0 instead of 17, and too small at all angles. **This changes profiles of structures that contain chlorine**, including chloride ions. Other elements are not affected.
+- Corrected the atomic form factor of chlorine. It was 7 electrons at q = 0 instead of 17, and too small at all angles. **This changes profiles of structures that contain chlorine**, including chloride ions.
+- Corrected the atomic form factors of iron and zinc. They were right at q = 0 but fell off too slowly with angle, by less than 0.5% up to q = 0.5 and by about 13% at q = 4. **This slightly changes profiles of structures that contain iron or zinc.**
+- The form factor coefficients were credited to Waasmaier & Kirfel (1995). They are from the *International Tables for Crystallography*, Vol. C.
 
 ## [0.1.10] - 2026-06-28
 
