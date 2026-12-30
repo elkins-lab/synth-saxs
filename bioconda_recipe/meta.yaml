@@ -1,5 +1,5 @@
 {% set name = "synth-saxs" %}
-{% set version = "0.1.10" %}
+{% set version = "0.1.11" %}
 
 package:
   name: {{ name|lower }}
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name | replace("-", "_") }}-{{ version }}.tar.gz
-  sha256: 3e3f638a11f794f710409e355a6a6d6d619d824f0f0c1e7ff7e34d1d0aa10bf6
+  sha256: c5e50eaed1048a3083ff305929b14026e64e428cb445909a46094b791d822935
 
 build:
   number: 0
