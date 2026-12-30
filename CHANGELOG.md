@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.13] - 2026-12-30
+
 ### Added
 - Instructions to install the package with conda, from Bioconda.
 - `load_experimental_data` has a `q_unit` argument, and the CLI a `--q-unit` option, for data with q in 1/nm. A warning is logged if q looks like it is in 1/nm but is read as 1/Å.
