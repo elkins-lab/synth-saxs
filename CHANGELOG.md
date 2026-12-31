@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - A plot of a fit to measured data at the top of the README, and the script that creates it.
+- An analysis in the validation report of why apoferritin fits poorly, and of whether blurring the calculated curve helps.
 
 ## [0.2.0] - 2026-12-30
 
