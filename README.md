@@ -205,6 +205,6 @@ If you use synth-saxs in your research, please cite:
   title   = {synth-saxs: SAXS profile simulation from protein coordinates},
   year    = {2026},
   url     = {https://github.com/elkins-lab/synth-saxs},
-  version = {0.2.0}
+  version = {0.3.0}
 }
 ```
