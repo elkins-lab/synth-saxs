@@ -77,9 +77,51 @@ The albumins are the exception. They have nearly the same shape, and these data 
 ## Interpretation
 
 - **Version 0.2.0 fits better than 0.1.13 for all 11 proteins**, with default settings and with a fitted solvent.
-- **With a fitted solvent, the results are mostly similar to those of the established programs**, but not always. The fit of apoferritin, a hollow sphere, is about five times worse than that of CRYSOL. The fit of xylose isomerase is two to four times worse than those of FoXS, Pepsi-SAXS and WAXSiS.
+- **With a fitted solvent, the results are mostly similar to those of the established programs**, but not always. The fit of apoferritin, a hollow sphere, is about five times worse than that of CRYSOL ([see below](#why-does-apoferritin-fit-poorly)). The fit of xylose isomerase is two to four times worse than those of FoXS, Pepsi-SAXS and WAXSiS.
 - **The default settings are a compromise.** Without fitting the solvent, χ² can be more than ten times higher, as for xylanase and lysozyme. Use `fit_structure` to compare a structure with measured data.
 - **The fitted values are not measurements of the solvent.** 9 of the 11 fits end at a limit of the allowed range, mostly that of the volume. The fit probably compensates for approximations of the model or for differences between the crystal and the solution.
+
+## Why does apoferritin fit poorly?
+Apoferritin is a hollow sphere. Its curve has very sharp minima, so small errors of the model become visible. To find the reason, the model was extended in several ways, one at a time. Each version was fitted to the benchmark data and to three independent measurements of horse spleen apoferritin from other instruments. This is an analysis after the fact. The extensions are not part of `synth-saxs`.
+
+The table lists χ² for $q \le 0.2$ 1/Å, so the values differ from those above.
+
+| Model | [SASDFN8](https://www.sasbdb.org/data/SASDFN8/) | [SASDE55](https://www.sasbdb.org/data/SASDE55/) | [SASDW94](https://www.sasbdb.org/data/SASDW94/) | [SASDWV6](https://www.sasbdb.org/data/SASDWV6/) |
+|---|--:|--:|--:|--:|
+| `fit_structure` | 110 | 21.4 | 1.4 | 55.6 |
+| Share of dimers | 110 | 21.8 | 1.4 | 55.8 |
+| Denser cavity | 5.5 | 10.6 | 1.0 | 3.6 |
+| Separate shell on the inner surface | 9.3 | 8.5 | 1.0 | 3.5 |
+| Blurred curve | 15.3 | 2.1 | 1.1 | 12.6 |
+| Denser cavity and blurred curve | 1.4 | 2.2 | 1.0 | 2.7 |
+| CRYSOL (published) | 20.2 | 25.1 | 1.1 | 26.9 |
+
+- **The inside of the particle is slightly denser than in the model.** An excess of about 0.005 e/Å³ in the cavity, 1.5% of the density of water, describes all four data sets reasonably well (χ² of 1.0 to 4.3, with a separate blurring for each). This is about 1,100 electrons in the whole particle.
+- **The data do not show what this density is.** Remaining iron and ions attracted by the charged inner surface are possible explanations. A denser water layer on the inner surface fits nearly as well.
+- **The curve is less sharp than calculated.** See the next section.
+- **Dimers do not explain the misfit.** Their fitted share is zero in all four data sets.
+- **The result depends on complete chains.** The crystal structure 2W0O lacks four residues of each chain. With it, χ² is about twice as high for three of the data sets.
+
+### Does blurring help in general?
+A measured curve is less sharp than a calculated one because of the instrument, and also if the molecules move or are not all identical. For this test, the calculated curve was averaged over a range of $q$ with a Gaussian. Its width was fitted between 0 and 0.006 1/Å, for $q \le 0.3$ 1/Å. The values without blurring differ slightly from those above, because the curves were calculated on a finer grid.
+
+| Protein | Without | With blurring | Width (1/Å) |
+|---|--:|--:|--:|
+| Ribonuclease A | 53.5 | 53.5 | 0 |
+| Xylanase | 12.1 | 12.1 | 0 |
+| Bovine serum albumin | 1.7 | 1.7 | 0 |
+| Uricase | 41.4 | 15.6 | 0.0040 |
+| Aldolase | 5.4 | 5.3 | 0.0033 |
+| Apoferritin | 72.6 | 11.1 | 0.0045 |
+| Lysozyme | 10.6 | 10.6 | not determined |
+| Carbonic anhydrase 2 | 1.3 | 1.3 | 0 |
+| Human serum albumin | 1.0 | 1.0 | not determined |
+| Alcohol dehydrogenase | 1.7 | 1.7 | 0.0027 |
+| Xylose isomerase | 81.0 | 42.8 | 0.0051 |
+
+Blurring clearly improves three proteins: apoferritin, uricase and xylose isomerase. All of them are large, symmetric assemblies with sharp minima. For the others, it makes almost no difference.
+
+The instrument alone probably does not explain this. Apoferritin, bovine serum albumin and carbonic anhydrase were measured in the same study with the same type of setup, but only apoferritin needs blurring. A width of 0.003 1/Å makes the fit of bovine serum albumin slightly worse (1.75 instead of 1.66). The width therefore probably also compensates for movements of the molecules or errors of the model. Because its meaning is not clear, `fit_structure` does not include it.
 
 ## Limits of this comparison
 - The other programs were not run again. Their published fits can use a different range of $q$, a different version or slightly different coordinates.

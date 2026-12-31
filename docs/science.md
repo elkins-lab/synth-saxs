@@ -74,7 +74,7 @@ A **Kratky Plot** displays $q^2 \cdot I(q)$ versus $q$.
 ## 4. Limits of Validity
 
 1. **Range of $q$:** The model was tested on data up to $q = 0.3$ 1/Å. At wide angles, the scattering becomes sensitive to individual water molecules and to the positions of the hydrogen atoms. This needs explicit-solvent calculations, such as those of WAXSiS.
-2. **Hydration shell:** The shell has the same density everywhere, also in cavities that are large enough for a water molecule. Charges and the chemistry of the surface are ignored. The fit of the hollow apoferritin is clearly worse than that of CRYSOL.
+2. **Hydration shell:** The shell has the same density everywhere, also in cavities that are large enough for a water molecule. Charges and the chemistry of the surface are ignored. The inside of hollow particles is treated like bulk solvent, which does not describe apoferritin well ([details](validation.md#why-does-apoferritin-fit-poorly)).
 3. **Complete structures:** Hydrogen atoms are accounted for, but missing residues, side chains, sugars or cofactors are not. A model with only C-alpha atoms does not work with the solvent model, and gives a warning.
 4. **Crystal waters:** Remove them first, because the model already includes the water. The command line does this by default.
 5. **Static representation:** A single structure is a snapshot, while SAXS measures the average over all conformations in solution. For flexible proteins, average over an ensemble with `SaxsSimulator`.
