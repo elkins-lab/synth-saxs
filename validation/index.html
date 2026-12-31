@@ -1,0 +1,1913 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Lightweight SAXS profile simulation from protein coordinates">
+      
+      
+        <meta name="author" content="George Elkins">
+      
+      
+        <link rel="canonical" href="https://elkins-lab.github.io/synth-saxs/validation/">
+      
+      
+        <link rel="prev" href="../science/">
+      
+      
+        <link rel="next" href="../tutorials/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Scientific Validation - synth-saxs</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#scientific-validation-report" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="synth-saxs" class="md-header__button md-logo" aria-label="synth-saxs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            synth-saxs
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Scientific Validation
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/elkins-lab/synth-saxs" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    elkins-lab/synth-saxs
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="synth-saxs" class="md-nav__button md-logo" aria-label="synth-saxs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    synth-saxs
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/elkins-lab/synth-saxs" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    elkins-lab/synth-saxs
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../science/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Science
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scientific Validation
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scientific Validation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Method
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#development-set" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development set
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#test-set" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test set
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#can-the-fit-recognise-a-wrong-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Can the fit recognise a wrong structure?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fitted-solvent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fitted solvent
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#interpretation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interpretation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-does-apoferritin-fit-poorly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why does apoferritin fit poorly?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Why does apoferritin fit poorly?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#does-blurring-help-in-general" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Does blurring help in general?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-does-xylose-isomerase-fit-poorly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why does xylose isomerase fit poorly?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits-of-this-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits of this comparison
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-that-are-not-used-any-more" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data that are not used any more
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/saxs_profile_generation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SAXS Profile Generation &amp; Analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/fitting_experimental_data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fitting Experimental Data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/hydration_shell_analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interactive Hydration Shell Analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/interactive_sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interactive SAXS Simulator Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/synth_suite_bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Synth Ecosystem Bridge: synth-pdb &amp; synth-saxs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/idp_vs_folded/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Intrinsically Disordered Proteins (IDPs) vs. Folded Proteins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/hiv1_rt_hinge_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Detecting Allosteric Hinge Motions: HIV-1 Reverse Transcriptase
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/end_to_end_validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    One Protein, Four Techniques (synth-suite)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SECURITY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security Policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Method
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#development-set" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development set
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#test-set" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test set
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#can-the-fit-recognise-a-wrong-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Can the fit recognise a wrong structure?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fitted-solvent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fitted solvent
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#interpretation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interpretation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-does-apoferritin-fit-poorly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why does apoferritin fit poorly?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Why does apoferritin fit poorly?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#does-blurring-help-in-general" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Does blurring help in general?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-does-xylose-isomerase-fit-poorly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why does xylose isomerase fit poorly?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits-of-this-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits of this comparison
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-that-are-not-used-any-more" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data that are not used any more
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="scientific-validation-report">Scientific Validation Report</h1>
+<p>This page compares profiles calculated by <code>synth-saxs</code> with measured data of 11 proteins from the <a href="https://www.sasbdb.org/">Small Angle Scattering Biological Data Bank</a> (SASBDB), and with other programs. The numbers are for version 0.2.0.</p>
+<h2 id="method">Method</h2>
+<p><strong>Data.</strong> The entries come from the benchmark collection of SASBDB. They were selected by the quality of the data, before any of them was compared with <code>synth-saxs</code>: X-ray data of a single protein with an atomic structure, two consistent estimates of the radius of gyration, and a measured mass close to the expected one. Entries whose published model is a flexible ensemble were left out.</p>
+<p><strong>Development and test set.</strong> Six proteins were used to choose the design and the default settings. The other five were kept aside, and calculated once after the code was final. They show how well the model works on proteins it was not adjusted to.</p>
+<p><strong>Score.</strong> The table lists the reduced χ² for <span class="arithmatex">\(q \le 0.3\)</span> 1/Å, after fitting a scale and a constant background. The structure is the one published with the data, without water molecules.</p>
+<ul>
+<li><strong>0.1.13</strong>: the model of the previous version with its default settings.</li>
+<li><strong>Default</strong>: version 0.2.0 without any adjustment of the solvent.</li>
+<li><strong>Fitted</strong>: <code>fit_structure</code>, which also fits the hydration shell and the displaced volume.</li>
+<li><strong>Other programs</strong>: the fits published with the entry, scored in the same way. A dash means that none was published under the name of that program.</li>
+</ul>
+<p>A value close to 1 means that the difference is as large as the measurement error. Do not compare values between proteins, because the errors differ a lot. The entries starting with SASDP combine many measurements, so their errors are very small. According to SASBDB, this gives large values for all programs.</p>
+<h2 id="results">Results</h2>
+<h3 id="development-set">Development set</h3>
+<table>
+<thead>
+<tr>
+<th>Protein</th>
+<th>Data</th>
+<th style="text-align: right;">0.1.13</th>
+<th style="text-align: right;">Default</th>
+<th style="text-align: right;">Fitted</th>
+<th style="text-align: right;">CRYSOL</th>
+<th style="text-align: right;">FoXS</th>
+<th style="text-align: right;">Pepsi-SAXS</th>
+<th style="text-align: right;">WAXSiS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ribonuclease A</td>
+<td><a href="https://www.sasbdb.org/data/SASDPP4/">SASDPP4</a></td>
+<td style="text-align: right;">1553</td>
+<td style="text-align: right;">67.8</td>
+<td style="text-align: right;"><strong>53.3</strong></td>
+<td style="text-align: right;">164</td>
+<td style="text-align: right;">216</td>
+<td style="text-align: right;">47.1</td>
+<td style="text-align: right;">149</td>
+</tr>
+<tr>
+<td>Xylanase</td>
+<td><a href="https://www.sasbdb.org/data/SASDPS4/">SASDPS4</a></td>
+<td style="text-align: right;">564</td>
+<td style="text-align: right;">299</td>
+<td style="text-align: right;"><strong>12.1</strong></td>
+<td style="text-align: right;">14.7</td>
+<td style="text-align: right;">16.9</td>
+<td style="text-align: right;">16.9</td>
+<td style="text-align: right;">27.3</td>
+</tr>
+<tr>
+<td>Bovine serum albumin</td>
+<td><a href="https://www.sasbdb.org/data/SASDFQ8/">SASDFQ8</a></td>
+<td style="text-align: right;">23.6</td>
+<td style="text-align: right;">2.6</td>
+<td style="text-align: right;"><strong>1.7</strong></td>
+<td style="text-align: right;">1.6</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td>Uricase</td>
+<td><a href="https://www.sasbdb.org/data/SASDPQ4/">SASDPQ4</a></td>
+<td style="text-align: right;">628</td>
+<td style="text-align: right;">64.8</td>
+<td style="text-align: right;"><strong>41.3</strong></td>
+<td style="text-align: right;">115</td>
+<td style="text-align: right;">41.3</td>
+<td style="text-align: right;">68.6</td>
+<td style="text-align: right;">33.6</td>
+</tr>
+<tr>
+<td>Aldolase</td>
+<td><a href="https://www.sasbdb.org/data/SASDA68/">SASDA68</a></td>
+<td style="text-align: right;">10.5</td>
+<td style="text-align: right;">8.9</td>
+<td style="text-align: right;"><strong>5.4</strong></td>
+<td style="text-align: right;">6.4</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td>Apoferritin</td>
+<td><a href="https://www.sasbdb.org/data/SASDFN8/">SASDFN8</a></td>
+<td style="text-align: right;">87.7</td>
+<td style="text-align: right;">75.5</td>
+<td style="text-align: right;"><strong>72.9</strong></td>
+<td style="text-align: right;">14.0</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+</tbody>
+</table>
+<h3 id="test-set">Test set</h3>
+<table>
+<thead>
+<tr>
+<th>Protein</th>
+<th>Data</th>
+<th style="text-align: right;">0.1.13</th>
+<th style="text-align: right;">Default</th>
+<th style="text-align: right;">Fitted</th>
+<th style="text-align: right;">CRYSOL</th>
+<th style="text-align: right;">FoXS</th>
+<th style="text-align: right;">Pepsi-SAXS</th>
+<th style="text-align: right;">WAXSiS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lysozyme</td>
+<td><a href="https://www.sasbdb.org/data/SASDPT4/">SASDPT4</a></td>
+<td style="text-align: right;">413</td>
+<td style="text-align: right;">182</td>
+<td style="text-align: right;"><strong>10.6</strong></td>
+<td style="text-align: right;">14.7</td>
+<td style="text-align: right;">11.8</td>
+<td style="text-align: right;">12.3</td>
+<td style="text-align: right;">39.8</td>
+</tr>
+<tr>
+<td>Carbonic anhydrase 2</td>
+<td><a href="https://www.sasbdb.org/data/SASDFP8/">SASDFP8</a></td>
+<td style="text-align: right;">30.5</td>
+<td style="text-align: right;">2.2</td>
+<td style="text-align: right;"><strong>1.3</strong></td>
+<td style="text-align: right;">1.1</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td>Human serum albumin</td>
+<td><a href="https://www.sasbdb.org/data/SASDAA6/">SASDAA6</a></td>
+<td style="text-align: right;">3.3</td>
+<td style="text-align: right;">1.9</td>
+<td style="text-align: right;"><strong>1.0</strong></td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td>Alcohol dehydrogenase</td>
+<td><a href="https://www.sasbdb.org/data/SASDFS8/">SASDFS8</a></td>
+<td style="text-align: right;">23.6</td>
+<td style="text-align: right;">4.1</td>
+<td style="text-align: right;"><strong>1.7</strong></td>
+<td style="text-align: right;">1.6</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr>
+<td>Xylose isomerase</td>
+<td><a href="https://www.sasbdb.org/data/SASDPR4/">SASDPR4</a></td>
+<td style="text-align: right;">521</td>
+<td style="text-align: right;">146</td>
+<td style="text-align: right;"><strong>80.6</strong></td>
+<td style="text-align: right;">134</td>
+<td style="text-align: right;">24.5</td>
+<td style="text-align: right;">35.3</td>
+<td style="text-align: right;">22.7</td>
+</tr>
+</tbody>
+</table>
+<p>Human serum albumin has several published fits of unnamed programs, with values from 1.0 to 1.8.</p>
+<h3 id="can-the-fit-recognise-a-wrong-structure">Can the fit recognise a wrong structure?</h3>
+<p>A fit is only informative if a wrong structure fits worse. Each data set was also fitted with another protein of the benchmark, with the same freedom to adjust the solvent.</p>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Right structure</th>
+<th>Wrong structure</th>
+<th style="text-align: right;">χ² right</th>
+<th style="text-align: right;">χ² wrong</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SASDPP4</td>
+<td>Ribonuclease A</td>
+<td>Lysozyme</td>
+<td style="text-align: right;">53.3</td>
+<td style="text-align: right;">793</td>
+</tr>
+<tr>
+<td>SASDPS4</td>
+<td>Xylanase</td>
+<td>Carbonic anhydrase 2</td>
+<td style="text-align: right;">12.1</td>
+<td style="text-align: right;">7434</td>
+</tr>
+<tr>
+<td>SASDFQ8</td>
+<td>Bovine serum albumin</td>
+<td>Human serum albumin</td>
+<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">2.0</td>
+</tr>
+<tr>
+<td>SASDPQ4</td>
+<td>Uricase</td>
+<td>Alcohol dehydrogenase</td>
+<td style="text-align: right;">41.3</td>
+<td style="text-align: right;">6403</td>
+</tr>
+<tr>
+<td>SASDA68</td>
+<td>Aldolase</td>
+<td>Xylose isomerase</td>
+<td style="text-align: right;">5.4</td>
+<td style="text-align: right;">160</td>
+</tr>
+<tr>
+<td>SASDFN8</td>
+<td>Apoferritin</td>
+<td>Aldolase</td>
+<td style="text-align: right;">72.9</td>
+<td style="text-align: right;">15485</td>
+</tr>
+<tr>
+<td>SASDPT4</td>
+<td>Lysozyme</td>
+<td>Ribonuclease A</td>
+<td style="text-align: right;">10.6</td>
+<td style="text-align: right;">127</td>
+</tr>
+<tr>
+<td>SASDFP8</td>
+<td>Carbonic anhydrase 2</td>
+<td>Xylanase</td>
+<td style="text-align: right;">1.3</td>
+<td style="text-align: right;">7.5</td>
+</tr>
+<tr>
+<td>SASDAA6</td>
+<td>Human serum albumin</td>
+<td>Bovine serum albumin</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">1.0</td>
+</tr>
+<tr>
+<td>SASDFS8</td>
+<td>Alcohol dehydrogenase</td>
+<td>Uricase</td>
+<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">150</td>
+</tr>
+<tr>
+<td>SASDPR4</td>
+<td>Xylose isomerase</td>
+<td>Aldolase</td>
+<td style="text-align: right;">80.6</td>
+<td style="text-align: right;">8668</td>
+</tr>
+</tbody>
+</table>
+<p>The albumins are the exception. They have nearly the same shape, and these data do not distinguish them.</p>
+<h3 id="fitted-solvent">Fitted solvent</h3>
+<table>
+<thead>
+<tr>
+<th>Protein</th>
+<th style="text-align: right;">Shell density (e/Å³)</th>
+<th style="text-align: right;">Volume scale</th>
+<th>At a limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ribonuclease A</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">0.950</td>
+<td>volume</td>
+</tr>
+<tr>
+<td>Xylanase</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">1.026</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Bovine serum albumin</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">0.950</td>
+<td>volume</td>
+</tr>
+<tr>
+<td>Uricase</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">1.050</td>
+<td>volume</td>
+</tr>
+<tr>
+<td>Aldolase</td>
+<td style="text-align: right;">0.006</td>
+<td style="text-align: right;">0.950</td>
+<td>volume</td>
+</tr>
+<tr>
+<td>Apoferritin</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">1.050</td>
+<td>volume</td>
+</tr>
+<tr>
+<td>Lysozyme</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">1.046</td>
+<td>shell</td>
+</tr>
+<tr>
+<td>Carbonic anhydrase 2</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">1.050</td>
+<td>volume</td>
+</tr>
+<tr>
+<td>Human serum albumin</td>
+<td style="text-align: right;">0.049</td>
+<td style="text-align: right;">0.950</td>
+<td>volume</td>
+</tr>
+<tr>
+<td>Alcohol dehydrogenase</td>
+<td style="text-align: right;">0.014</td>
+<td style="text-align: right;">0.966</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Xylose isomerase</td>
+<td style="text-align: right;">0.004</td>
+<td style="text-align: right;">1.050</td>
+<td>volume</td>
+</tr>
+</tbody>
+</table>
+<h2 id="interpretation">Interpretation</h2>
+<ul>
+<li><strong>Version 0.2.0 fits better than 0.1.13 for all 11 proteins</strong>, with default settings and with a fitted solvent.</li>
+<li><strong>With a fitted solvent, the results are mostly similar to those of the established programs</strong>, but not always. The fit of apoferritin, a hollow sphere, is about five times worse than that of CRYSOL (<a href="#why-does-apoferritin-fit-poorly">see below</a>). The fit of xylose isomerase is two to four times worse than those of FoXS, Pepsi-SAXS and WAXSiS (<a href="#why-does-xylose-isomerase-fit-poorly">see below</a>).</li>
+<li><strong>The default settings are a compromise.</strong> Without fitting the solvent, χ² can be more than ten times higher, as for xylanase and lysozyme. Use <code>fit_structure</code> to compare a structure with measured data.</li>
+<li><strong>The fitted values are not measurements of the solvent.</strong> 9 of the 11 fits end at a limit of the allowed range, mostly that of the volume. The fit probably compensates for approximations of the model or for differences between the crystal and the solution.</li>
+</ul>
+<h2 id="why-does-apoferritin-fit-poorly">Why does apoferritin fit poorly?</h2>
+<p>Apoferritin is a hollow sphere. Its curve has very sharp minima, so small errors of the model become visible. To find the reason, the model was extended in several ways, one at a time. Each version was fitted to the benchmark data and to three independent measurements of horse spleen apoferritin from other instruments. This is an analysis after the fact. The extensions are not part of <code>synth-saxs</code>.</p>
+<p>The table lists χ² for <span class="arithmatex">\(q \le 0.2\)</span> 1/Å, so the values differ from those above.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align: right;"><a href="https://www.sasbdb.org/data/SASDFN8/">SASDFN8</a></th>
+<th style="text-align: right;"><a href="https://www.sasbdb.org/data/SASDE55/">SASDE55</a></th>
+<th style="text-align: right;"><a href="https://www.sasbdb.org/data/SASDW94/">SASDW94</a></th>
+<th style="text-align: right;"><a href="https://www.sasbdb.org/data/SASDWV6/">SASDWV6</a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fit_structure</code></td>
+<td style="text-align: right;">110</td>
+<td style="text-align: right;">21.4</td>
+<td style="text-align: right;">1.4</td>
+<td style="text-align: right;">55.6</td>
+</tr>
+<tr>
+<td>Share of dimers</td>
+<td style="text-align: right;">110</td>
+<td style="text-align: right;">21.8</td>
+<td style="text-align: right;">1.4</td>
+<td style="text-align: right;">55.8</td>
+</tr>
+<tr>
+<td>Denser cavity</td>
+<td style="text-align: right;">5.5</td>
+<td style="text-align: right;">10.6</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">3.6</td>
+</tr>
+<tr>
+<td>Separate shell on the inner surface</td>
+<td style="text-align: right;">9.3</td>
+<td style="text-align: right;">8.5</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">3.5</td>
+</tr>
+<tr>
+<td>Blurred curve</td>
+<td style="text-align: right;">15.3</td>
+<td style="text-align: right;">2.1</td>
+<td style="text-align: right;">1.1</td>
+<td style="text-align: right;">12.6</td>
+</tr>
+<tr>
+<td>Denser cavity and blurred curve</td>
+<td style="text-align: right;">1.4</td>
+<td style="text-align: right;">2.2</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">2.7</td>
+</tr>
+<tr>
+<td>CRYSOL (published)</td>
+<td style="text-align: right;">20.2</td>
+<td style="text-align: right;">25.1</td>
+<td style="text-align: right;">1.1</td>
+<td style="text-align: right;">26.9</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>The inside of the particle is slightly denser than in the model.</strong> An excess of about 0.005 e/Å³ in the cavity, 1.5% of the density of water, describes all four data sets reasonably well (χ² of 1.0 to 4.3, with a separate blurring for each). This is about 1,100 electrons in the whole particle.</li>
+<li><strong>The data do not show what this density is.</strong> Remaining iron and ions attracted by the charged inner surface are possible explanations. A denser water layer on the inner surface fits nearly as well.</li>
+<li><strong>The curve is less sharp than calculated.</strong> See the next section.</li>
+<li><strong>Dimers do not explain the misfit.</strong> Their fitted share is zero in all four data sets.</li>
+<li><strong>The result depends on complete chains.</strong> The crystal structure 2W0O lacks four residues of each chain. With it, χ² is about twice as high for three of the data sets.</li>
+</ul>
+<h3 id="does-blurring-help-in-general">Does blurring help in general?</h3>
+<p>A measured curve is less sharp than a calculated one because of the instrument, and also if the molecules move or are not all identical. For this test, the calculated curve was averaged over a range of <span class="arithmatex">\(q\)</span> with a Gaussian. Its width was fitted between 0 and 0.006 1/Å, for <span class="arithmatex">\(q \le 0.3\)</span> 1/Å. The values without blurring differ slightly from those above, because the curves were calculated on a finer grid.</p>
+<table>
+<thead>
+<tr>
+<th>Protein</th>
+<th style="text-align: right;">Without</th>
+<th style="text-align: right;">With blurring</th>
+<th style="text-align: right;">Width (1/Å)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ribonuclease A</td>
+<td style="text-align: right;">53.5</td>
+<td style="text-align: right;">53.5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Xylanase</td>
+<td style="text-align: right;">12.1</td>
+<td style="text-align: right;">12.1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Bovine serum albumin</td>
+<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Uricase</td>
+<td style="text-align: right;">41.4</td>
+<td style="text-align: right;">15.6</td>
+<td style="text-align: right;">0.0040</td>
+</tr>
+<tr>
+<td>Aldolase</td>
+<td style="text-align: right;">5.4</td>
+<td style="text-align: right;">5.3</td>
+<td style="text-align: right;">0.0033</td>
+</tr>
+<tr>
+<td>Apoferritin</td>
+<td style="text-align: right;">72.6</td>
+<td style="text-align: right;">11.1</td>
+<td style="text-align: right;">0.0045</td>
+</tr>
+<tr>
+<td>Lysozyme</td>
+<td style="text-align: right;">10.6</td>
+<td style="text-align: right;">10.6</td>
+<td style="text-align: right;">not determined</td>
+</tr>
+<tr>
+<td>Carbonic anhydrase 2</td>
+<td style="text-align: right;">1.3</td>
+<td style="text-align: right;">1.3</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Human serum albumin</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">not determined</td>
+</tr>
+<tr>
+<td>Alcohol dehydrogenase</td>
+<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">0.0027</td>
+</tr>
+<tr>
+<td>Xylose isomerase</td>
+<td style="text-align: right;">81.0</td>
+<td style="text-align: right;">42.8</td>
+<td style="text-align: right;">0.0051</td>
+</tr>
+</tbody>
+</table>
+<p>Blurring clearly improves three proteins: apoferritin, uricase and xylose isomerase. All of them are large, symmetric assemblies with sharp minima. For the others, it makes almost no difference.</p>
+<p>The instrument alone probably does not explain this. Apoferritin, bovine serum albumin and carbonic anhydrase were measured in the same study with the same type of setup, but only apoferritin needs blurring. A width of 0.003 1/Å makes the fit of bovine serum albumin slightly worse (1.75 instead of 1.66). The width therefore probably also compensates for movements of the molecules or errors of the model. Because its meaning is not clear, <code>fit_structure</code> does not include it.</p>
+<h2 id="why-does-xylose-isomerase-fit-poorly">Why does xylose isomerase fit poorly?</h2>
+<p>The fit of xylose isomerase ends at the upper limit of the displaced volume. <code>fit_structure</code> allows a change of 5%. FoXS allows 5% for the <em>radius</em> of the atoms, which is about -14% to +16% for the volume. The table shows what such a wide range does (<code>volume_range=(0.86, 1.16)</code>). The wrong structures are those of the table above. The curves were calculated on a finer grid, so some values differ slightly from those above. As in the previous section, this is an analysis after the fact.</p>
+<table>
+<thead>
+<tr>
+<th>Protein</th>
+<th style="text-align: right;">χ²</th>
+<th style="text-align: right;">χ², wide range</th>
+<th style="text-align: right;">Volume scale</th>
+<th style="text-align: right;">Wrong structure</th>
+<th style="text-align: right;">Wrong structure, wide range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ribonuclease A</td>
+<td style="text-align: right;">53.5</td>
+<td style="text-align: right;">45.5</td>
+<td style="text-align: right;">0.86</td>
+<td style="text-align: right;">793</td>
+<td style="text-align: right;">751</td>
+</tr>
+<tr>
+<td>Xylanase</td>
+<td style="text-align: right;">12.1</td>
+<td style="text-align: right;">12.1</td>
+<td style="text-align: right;">1.03</td>
+<td style="text-align: right;">7433</td>
+<td style="text-align: right;">6591</td>
+</tr>
+<tr>
+<td>Bovine serum albumin</td>
+<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">0.86</td>
+<td style="text-align: right;">2.0</td>
+<td style="text-align: right;">1.7</td>
+</tr>
+<tr>
+<td>Uricase</td>
+<td style="text-align: right;">41.4</td>
+<td style="text-align: right;">38.4</td>
+<td style="text-align: right;">1.07</td>
+<td style="text-align: right;">6398</td>
+<td style="text-align: right;">6019</td>
+</tr>
+<tr>
+<td>Aldolase</td>
+<td style="text-align: right;">5.4</td>
+<td style="text-align: right;">5.2</td>
+<td style="text-align: right;">0.86</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">159</td>
+</tr>
+<tr>
+<td>Apoferritin</td>
+<td style="text-align: right;">72.6</td>
+<td style="text-align: right;">63.8</td>
+<td style="text-align: right;">1.16</td>
+<td style="text-align: right;">15485</td>
+<td style="text-align: right;">13728</td>
+</tr>
+<tr>
+<td>Lysozyme</td>
+<td style="text-align: right;">10.6</td>
+<td style="text-align: right;">10.6</td>
+<td style="text-align: right;">1.05</td>
+<td style="text-align: right;">127</td>
+<td style="text-align: right;">114</td>
+</tr>
+<tr>
+<td>Carbonic anhydrase 2</td>
+<td style="text-align: right;">1.3</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">1.10</td>
+<td style="text-align: right;">7.5</td>
+<td style="text-align: right;">2.7</td>
+</tr>
+<tr>
+<td>Human serum albumin</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">0.89</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">1.0</td>
+</tr>
+<tr>
+<td>Alcohol dehydrogenase</td>
+<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">0.97</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">150</td>
+</tr>
+<tr>
+<td>Xylose isomerase</td>
+<td style="text-align: right;">81.0</td>
+<td style="text-align: right;">27.5</td>
+<td style="text-align: right;">1.11</td>
+<td style="text-align: right;">8666</td>
+<td style="text-align: right;">8275</td>
+</tr>
+</tbody>
+</table>
+<p>Four other measurements of xylose isomerase give a similar volume, so this is not a problem of one data set:</p>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th style="text-align: right;">χ²</th>
+<th style="text-align: right;">χ², wide range</th>
+<th style="text-align: right;">Volume scale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.sasbdb.org/data/SASDPK7/">SASDPK7</a></td>
+<td style="text-align: right;">5.5</td>
+<td style="text-align: right;">4.9</td>
+<td style="text-align: right;">1.09</td>
+</tr>
+<tr>
+<td><a href="https://www.sasbdb.org/data/SASDCK2/">SASDCK2</a></td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">1.10</td>
+</tr>
+<tr>
+<td><a href="https://www.sasbdb.org/data/SASDCJ8/">SASDCJ8</a></td>
+<td style="text-align: right;">26.4</td>
+<td style="text-align: right;">16.3</td>
+<td style="text-align: right;">1.09</td>
+</tr>
+<tr>
+<td><a href="https://www.sasbdb.org/data/SASDVT9/">SASDVT9</a></td>
+<td style="text-align: right;">1.1</td>
+<td style="text-align: right;">1.1</td>
+<td style="text-align: right;">1.13</td>
+</tr>
+</tbody>
+</table>
+<p>With the wide range, the fit of xylose isomerase is about as good as that of FoXS (24.5). <code>fit_structure</code> still uses the narrow range by default, for these reasons:</p>
+<ul>
+<li><strong>The volumes are not realistic.</strong> Proteins have a specific volume of about 0.70 to 0.76 cm³/g. The wide range gives 0.83 for xylose isomerase and 0.63 for ribonuclease A. The volume therefore probably compensates for another error, which was not found.</li>
+<li><strong>Wrong structures are harder to recognise.</strong> The fit of carbonic anhydrase 2 improves a little, but that of the wrong protein improves much more.</li>
+<li><strong>For most proteins, the fit improves only a little.</strong></li>
+</ul>
+<p><strong>Metal ions matter.</strong> The structure contains eight magnesium and calcium ions. Without them, χ² increases from 81 to 146. Keep metal ions that are bound to the protein in solution, and be careful with filters that remove all hetero atoms.</p>
+<h2 id="limits-of-this-comparison">Limits of this comparison</h2>
+<ul>
+<li>The other programs were not run again. Their published fits can use a different range of <span class="arithmatex">\(q\)</span>, a different version or slightly different coordinates.</li>
+<li><code>fit_structure</code> optimises χ² for exactly the range that is scored here, which is an advantage over published fits.</li>
+<li>The published fits were visible when the entries were selected.</li>
+<li>There are only 11 proteins, all of them folded. Nucleic acids, membrane proteins and disordered proteins were not tested.</li>
+</ul>
+<h2 id="data-that-are-not-used-any-more">Data that are not used any more</h2>
+<p>Earlier versions of this page reported a correlation of 0.98 for lysozyme and the data SASDAB2. This did not show that the calculation was right. Every SAXS curve falls steeply, so wrong structures also reach correlations above 0.96. In fact, the smaller protein ubiquitin fits these data better (χ² = 1.2) than lysozyme (7.7). Their radius of gyration is about 13 Å, while other measurements of lysozyme give 14 to 15 Å. The <a href="../tutorials/fitting_experimental_data/">fitting tutorial</a> looks at this case.</p>
+<p>The automatic tests repeat a part of this comparison, including wrong structures, for every change of the code.</p>
+<h2 id="references">References</h2>
+<ul>
+<li>Trewhella, J., et al. (2022). A round-robin approach provides a detailed assessment of biomolecular small-angle scattering data reproducibility and yields consensus curves for benchmarking. Acta Cryst. D78, 1315-1336.</li>
+<li>Svergun, D., et al. (1995). J. Appl. Cryst. 28, 768-773. (CRYSOL)</li>
+<li>Schneidman-Duhovny, D., et al. (2013). Biophys. J. 105, 962-974. (FoXS)</li>
+<li>Fraser, R.D.B., MacRae, T.P. &amp; Suzuki, E. (1978). J. Appl. Cryst. 11, 693-694.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script data-mkdocs-jupyter-mathjax="{&quot;url&quot;: &quot;https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js&quot;, &quot;version&quot;: 4}">
+/* Shared by full pages and Material's instant navigation. */
+(() => {
+  const config = JSON.parse(document.currentScript.dataset.mkdocsJupyterMathjax);
+  if (window.mkdocsJupyterMathJax) return;
+
+  let loading;
+  let queue = Promise.resolve();
+  let previous = [];
+
+  const ready = async () => {
+    if (!loading) {
+      loading = (async () => {
+        let math = window.MathJax;
+        if (!math?.typesetPromise) {
+          const url = new URL(config.url, document.baseURI).href;
+          const existing = Array.from(document.scripts).find(script =>
+            script.src && (script.src === url || script.id === 'MathJax-script' ||
+              (/mathjax/i.test(script.src) &&
+               /\/(?:MathJax|latest|(?:tex|mml)(?:-mml)?-(?:chtml|svg))\.js(?:[?#]|$)/i.test(script.src))));
+          if (existing) {
+            if (!math?.startup?.promise) {
+              await new Promise((resolve, reject) => {
+                existing.addEventListener('load', resolve, { once: true });
+                existing.addEventListener('error', reject, { once: true });
+              });
+            }
+          } else {
+            // Keep site macros, delimiters and startup hooks when supplied.
+            const options = math || {};
+            window.MathJax = {
+              ...options,
+              loader: {
+                ...options.loader,
+                load: Array.from(new Set(['ui/safe', ...(options.loader?.load || [])]))
+              },
+              startup: { typeset: false, ...options.startup },
+              tex: {
+                tags: 'ams',
+                useLabelIds: true,
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                processEnvironments: true,
+                ...options.tex
+              }
+            };
+            await new Promise((resolve, reject) => {
+              const script = document.createElement('script');
+              script.src = config.url;
+              script.id = 'MathJax-script';
+              script.async = true;
+              script.onload = resolve;
+              script.onerror = reject;
+              document.head.appendChild(script);
+            });
+          }
+        }
+        math = window.MathJax;
+        await math.startup.promise;
+        return math;
+      })();
+    }
+    const math = await loading;
+    // A site owner can extend the v3 queue again on each navigation.
+    await math.startup.promise;
+    return math;
+  };
+
+  const unrendered = node => {
+    if (node.matches('mjx-container')) return [];
+    if (!node.querySelector('mjx-container')) return [node];
+    // In v3, scanning generated assistive MathML again produces nested output.
+    return Array.from(node.children).flatMap(unrendered);
+  };
+
+  const refresh = () => {
+    // A separate chain also serializes v3, without changing v4's startup promise.
+    queue = queue.then(async () => {
+      const notebooks = Array.from(document.querySelectorAll('.jupyter-wrapper'));
+      if (!notebooks.length && !previous.length) return;
+      if (notebooks.length === previous.length &&
+          notebooks.every((node, index) => node === previous[index])) return;
+      const math = await ready();
+      if (previous.length) {
+        math.typesetClear(previous);
+        math.texReset();
+      }
+      previous = notebooks.filter(node => node.isConnected);
+      const pending = previous.flatMap(unrendered);
+      if (pending.length) await math.typesetPromise(pending);
+    }).catch(error => console.error('mkdocs-jupyter: MathJax rendering failed', error));
+    return queue;
+  };
+
+  window.mkdocsJupyterMathJax = { refresh };
+  const start = () => {
+    if (typeof document$ !== 'undefined') document$.subscribe(refresh);
+    else refresh();
+  };
+  // Theme bundles and user-provided MathJax scripts can follow notebook content.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start, { once: true });
+  } else start();
+})();
+
+</script>
+</body>
+</html>

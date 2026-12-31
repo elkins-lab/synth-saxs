@@ -1,0 +1,1297 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Lightweight SAXS profile simulation from protein coordinates">
+      
+      
+        <meta name="author" content="George Elkins">
+      
+      
+        <link rel="canonical" href="https://elkins-lab.github.io/synth-saxs/science/">
+      
+      
+        <link rel="prev" href="../api/">
+      
+      
+        <link rel="next" href="../validation/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Science - synth-saxs</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#scientific-background" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="synth-saxs" class="md-header__button md-logo" aria-label="synth-saxs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            synth-saxs
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Science
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/elkins-lab/synth-saxs" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    elkins-lab/synth-saxs
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="synth-saxs" class="md-nav__button md-logo" aria-label="synth-saxs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    synth-saxs
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/elkins-lab/synth-saxs" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    elkins-lab/synth-saxs
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Science
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Science
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-the-debye-formula" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. The Debye Formula
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. The Debye Formula">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#atomic-form-factors-cromer-mann" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Atomic Form Factors (Cromer-Mann)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-the-solvent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. The Solvent
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. The Solvent">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#displaced-solvent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Displaced Solvent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hydrogen-atoms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hydrogen Atoms
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hydration-shell" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hydration Shell
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fitting-the-solvent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fitting the Solvent
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-analytical-tools-guinier-and-kratky-plots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Analytical Tools: Guinier and Kratky Plots
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Analytical Tools: Guinier and Kratky Plots">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-guinier-approximation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Guinier Approximation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-kratky-plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Kratky Plot
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-limits-of-validity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Limits of Validity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scientific Validation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/saxs_profile_generation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SAXS Profile Generation &amp; Analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/fitting_experimental_data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fitting Experimental Data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/hydration_shell_analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interactive Hydration Shell Analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/interactive_sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interactive SAXS Simulator Sandbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/synth_suite_bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Synth Ecosystem Bridge: synth-pdb &amp; synth-saxs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/idp_vs_folded/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Intrinsically Disordered Proteins (IDPs) vs. Folded Proteins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/hiv1_rt_hinge_motion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Detecting Allosteric Hinge Motions: HIV-1 Reverse Transcriptase
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/end_to_end_validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    One Protein, Four Techniques (synth-suite)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SECURITY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security Policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-the-debye-formula" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. The Debye Formula
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. The Debye Formula">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#atomic-form-factors-cromer-mann" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Atomic Form Factors (Cromer-Mann)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-the-solvent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. The Solvent
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. The Solvent">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#displaced-solvent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Displaced Solvent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hydrogen-atoms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hydrogen Atoms
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hydration-shell" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hydration Shell
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fitting-the-solvent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fitting the Solvent
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-analytical-tools-guinier-and-kratky-plots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Analytical Tools: Guinier and Kratky Plots
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Analytical Tools: Guinier and Kratky Plots">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-guinier-approximation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Guinier Approximation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-kratky-plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Kratky Plot
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-limits-of-validity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Limits of Validity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="scientific-background">Scientific Background</h1>
+<p><strong>synth-saxs</strong> is built on a robust set of fundamental biophysical equations for simulating Small-Angle X-ray Scattering (SAXS) from atomic coordinates. This document outlines the physical models and their limits of validity.</p>
+<h2 id="1-the-debye-formula">1. The Debye Formula</h2>
+<p>The total scattering intensity <span class="arithmatex">\(I(q)\)</span> of a molecule in a vacuum is computed by summing the interference between all pairs of atoms <span class="arithmatex">\(i\)</span> and <span class="arithmatex">\(j\)</span>:</p>
+<div class="arithmatex">\[I_{vac}(q) = \sum_i \sum_j f_i(q) f_j(q) \frac{\sin(q r_{ij})}{q r_{ij}}\]</div>
+<p>Where:</p>
+<ul>
+<li><span class="arithmatex">\(q\)</span> is the momentum transfer magnitude (<span class="arithmatex">\(q = \frac{4\pi \sin(\theta)}{\lambda}\)</span>).</li>
+<li><span class="arithmatex">\(r_{ij}\)</span> is the Euclidean distance between atom <span class="arithmatex">\(i\)</span> and atom <span class="arithmatex">\(j\)</span>.</li>
+<li><span class="arithmatex">\(f_i(q)\)</span> is the atomic scattering factor for atom <span class="arithmatex">\(i\)</span>.</li>
+</ul>
+<h3 id="atomic-form-factors-cromer-mann">Atomic Form Factors (Cromer-Mann)</h3>
+<p>To accurately represent how individual atoms scatter X-rays, we use the Cromer-Mann parameterization, which models the atomic scattering factor as a sum of Gaussians:</p>
+<div class="arithmatex">\[f_i(q) = c_i + \sum_{k=1}^4 a_{i,k} \exp\left(-b_{i,k} \left(\frac{q}{4\pi}\right)^2\right)\]</div>
+<p>The constants <span class="arithmatex">\(a\)</span>, <span class="arithmatex">\(b\)</span>, and <span class="arithmatex">\(c\)</span> are element-specific and derived from quantum mechanical calculations of electron density. They are those of neutral atoms in the <em>International Tables for Crystallography</em>, Vol. C (1992), Table 6.1.1.4.</p>
+<hr />
+<h2 id="2-the-solvent">2. The Solvent</h2>
+<p>In solution, scattering is driven by the <strong>contrast</strong> between the protein and the solvent. <code>synth-saxs</code> uses an implicit model with three parts, similar to that of FoXS (Schneidman-Duhovny <em>et al.</em>, 2013).</p>
+<h3 id="displaced-solvent">Displaced Solvent</h3>
+<p>Each atom takes the place of some solvent. Its scattering is subtracted:</p>
+<div class="arithmatex">\[f_{eff}(q) = f_{vac}(q) - \rho_{sol} V_i \exp\left(-\frac{q^2 R_i^2}{10}\right), \qquad V_i = \frac{4}{3} \pi R_i^3\]</div>
+<p>Where:</p>
+<ul>
+<li><span class="arithmatex">\(\rho_{sol}\)</span> is the electron density of the solvent (0.334 e/Å³ for water).</li>
+<li><span class="arithmatex">\(V_i\)</span> is the volume displaced by atom <span class="arithmatex">\(i\)</span>, from Fraser <em>et al.</em> (1978).</li>
+</ul>
+<p>The exponential is the low-angle approximation of the scattering of a uniform sphere with radius <span class="arithmatex">\(R_i\)</span>, whose squared radius of gyration is <span class="arithmatex">\(\frac{3}{5} R_i^2\)</span>. With these volumes, a protein displaces about 1.2 to 1.3 Å³ per dalton, close to the value of 1.21 that is usually assumed for proteins.</p>
+<h3 id="hydrogen-atoms">Hydrogen Atoms</h3>
+<p>Most crystal structures contain no hydrogen atoms, although they are about half of the atoms of a protein. For residues without any, <code>synth-saxs</code> adds the scattering and the displaced volume of the missing hydrogen atoms to the atoms that carry them. Their number comes from the Chemical Component Dictionary of the PDB. No positions are generated. This is accurate at low <span class="arithmatex">\(q\)</span>, and becomes less so at high <span class="arithmatex">\(q\)</span>. Residues that already contain hydrogen atoms are not changed.</p>
+<h3 id="hydration-shell">Hydration Shell</h3>
+<p>The water at the surface of a protein is on average slightly denser than bulk water. Each atom at the surface gets additional scattering in proportion to its solvent-accessible area <span class="arithmatex">\(A_i\)</span>:</p>
+<div class="arithmatex">\[N_i = A_i \cdot 3 \text{ Å} \cdot \Delta\rho_{shell}\]</div>
+<p><span class="arithmatex">\(N_i\)</span> is the number of excess electrons, and <span class="arithmatex">\(\Delta\rho_{shell}\)</span> the excess density over the bulk solvent. The shell lies <em>outside</em> the protein, so it increases the radius of gyration of the curve. The default of 0.01 e/Å³ was chosen on six proteins of the <a href="../validation/">validation report</a>.</p>
+<h3 id="fitting-the-solvent">Fitting the Solvent</h3>
+<p>The best values differ from one sample to the next. <code>fit_structure</code> adjusts <span class="arithmatex">\(\Delta\rho_{shell}\)</span> between 0 and 0.06 e/Å³, and all displaced volumes by up to 5%, together with the scale and a constant background. A wider range for the volume can be set with <code>volume_range</code>, but <a href="../validation/#why-does-xylose-isomerase-fit-poorly">often gives unrealistic values</a>. A value at one of these limits is reported. It means that the model compensates for something else, so interpret the values with care.</p>
+<hr />
+<h2 id="3-analytical-tools-guinier-and-kratky-plots">3. Analytical Tools: Guinier and Kratky Plots</h2>
+<p><code>synth-saxs</code> provides built-in visualization tools to analyze the overall shape and flexibility of the simulated structure.</p>
+<h3 id="the-guinier-approximation">The Guinier Approximation</h3>
+<p>At very low angles (<span class="arithmatex">\(q \cdot R_g &lt; 1.3\)</span>), the scattering curve can be approximated by a Gaussian:</p>
+<div class="arithmatex">\[I(q) \approx I(0) \exp\left(-\frac{q^2 R_g^2}{3}\right)\]</div>
+<p>By plotting <span class="arithmatex">\(\ln(I(q))\)</span> against <span class="arithmatex">\(q^2\)</span> (a <strong>Guinier Plot</strong>), the <span class="arithmatex">\(y\)</span>-intercept gives the forward scattering <span class="arithmatex">\(I(0)\)</span> (proportional to molecular weight), and the slope gives the Radius of Gyration (<span class="arithmatex">\(R_g\)</span>), a measure of the protein's overall size.</p>
+<h3 id="the-kratky-plot">The Kratky Plot</h3>
+<p>A <strong>Kratky Plot</strong> displays <span class="arithmatex">\(q^2 \cdot I(q)\)</span> versus <span class="arithmatex">\(q\)</span>.</p>
+<ul>
+<li><strong>Folded proteins</strong> exhibit a distinct bell-shaped peak, as the intensity falls off rapidly according to Porod's Law (<span class="arithmatex">\(I(q) \propto q^{-4}\)</span>).</li>
+<li><strong>Unfolded or highly flexible proteins</strong> lack a well-defined boundary, causing the curve to plateau or rise at higher <span class="arithmatex">\(q\)</span> values.</li>
+</ul>
+<hr />
+<h2 id="4-limits-of-validity">4. Limits of Validity</h2>
+<ol>
+<li><strong>Range of <span class="arithmatex">\(q\)</span>:</strong> The model was tested on data up to <span class="arithmatex">\(q = 0.3\)</span> 1/Å. At wide angles, the scattering becomes sensitive to individual water molecules and to the positions of the hydrogen atoms. This needs explicit-solvent calculations, such as those of WAXSiS.</li>
+<li><strong>Hydration shell:</strong> The shell has the same density everywhere, also in cavities that are large enough for a water molecule. Charges and the chemistry of the surface are ignored. The inside of hollow particles is treated like bulk solvent, which does not describe apoferritin well (<a href="../validation/#why-does-apoferritin-fit-poorly">details</a>).</li>
+<li><strong>Complete structures:</strong> Hydrogen atoms are accounted for, but missing residues, side chains, sugars, cofactors or metal ions are not. Do not remove those that are bound in solution. A model with only C-alpha atoms does not work with the solvent model, and gives a warning.</li>
+<li><strong>Crystal waters:</strong> Remove them first, because the model already includes the water. The command line does this by default.</li>
+<li><strong>Static representation:</strong> A single structure is a snapshot, while SAXS measures the average over all conformations in solution. For flexible proteins, average over an ensemble with <code>SaxsSimulator</code>.</li>
+</ol>
+<h2 id="references">References</h2>
+<ul>
+<li><em>International Tables for Crystallography</em>, Vol. C (1992), Table 6.1.1.4.</li>
+<li>Fraser, R.D.B., MacRae, T.P. &amp; Suzuki, E. (1978). J. Appl. Cryst. 11, 693-694.</li>
+<li>Schneidman-Duhovny, D., et al. (2013). Biophys. J. 105, 962-974.</li>
+<li>Svergun, D., et al. (1995). J. Appl. Cryst. 28, 768-773.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  <script data-mkdocs-jupyter-mathjax="{&quot;url&quot;: &quot;https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js&quot;, &quot;version&quot;: 4}">
+/* Shared by full pages and Material's instant navigation. */
+(() => {
+  const config = JSON.parse(document.currentScript.dataset.mkdocsJupyterMathjax);
+  if (window.mkdocsJupyterMathJax) return;
+
+  let loading;
+  let queue = Promise.resolve();
+  let previous = [];
+
+  const ready = async () => {
+    if (!loading) {
+      loading = (async () => {
+        let math = window.MathJax;
+        if (!math?.typesetPromise) {
+          const url = new URL(config.url, document.baseURI).href;
+          const existing = Array.from(document.scripts).find(script =>
+            script.src && (script.src === url || script.id === 'MathJax-script' ||
+              (/mathjax/i.test(script.src) &&
+               /\/(?:MathJax|latest|(?:tex|mml)(?:-mml)?-(?:chtml|svg))\.js(?:[?#]|$)/i.test(script.src))));
+          if (existing) {
+            if (!math?.startup?.promise) {
+              await new Promise((resolve, reject) => {
+                existing.addEventListener('load', resolve, { once: true });
+                existing.addEventListener('error', reject, { once: true });
+              });
+            }
+          } else {
+            // Keep site macros, delimiters and startup hooks when supplied.
+            const options = math || {};
+            window.MathJax = {
+              ...options,
+              loader: {
+                ...options.loader,
+                load: Array.from(new Set(['ui/safe', ...(options.loader?.load || [])]))
+              },
+              startup: { typeset: false, ...options.startup },
+              tex: {
+                tags: 'ams',
+                useLabelIds: true,
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                processEnvironments: true,
+                ...options.tex
+              }
+            };
+            await new Promise((resolve, reject) => {
+              const script = document.createElement('script');
+              script.src = config.url;
+              script.id = 'MathJax-script';
+              script.async = true;
+              script.onload = resolve;
+              script.onerror = reject;
+              document.head.appendChild(script);
+            });
+          }
+        }
+        math = window.MathJax;
+        await math.startup.promise;
+        return math;
+      })();
+    }
+    const math = await loading;
+    // A site owner can extend the v3 queue again on each navigation.
+    await math.startup.promise;
+    return math;
+  };
+
+  const unrendered = node => {
+    if (node.matches('mjx-container')) return [];
+    if (!node.querySelector('mjx-container')) return [node];
+    // In v3, scanning generated assistive MathML again produces nested output.
+    return Array.from(node.children).flatMap(unrendered);
+  };
+
+  const refresh = () => {
+    // A separate chain also serializes v3, without changing v4's startup promise.
+    queue = queue.then(async () => {
+      const notebooks = Array.from(document.querySelectorAll('.jupyter-wrapper'));
+      if (!notebooks.length && !previous.length) return;
+      if (notebooks.length === previous.length &&
+          notebooks.every((node, index) => node === previous[index])) return;
+      const math = await ready();
+      if (previous.length) {
+        math.typesetClear(previous);
+        math.texReset();
+      }
+      previous = notebooks.filter(node => node.isConnected);
+      const pending = previous.flatMap(unrendered);
+      if (pending.length) await math.typesetPromise(pending);
+    }).catch(error => console.error('mkdocs-jupyter: MathJax rendering failed', error));
+    return queue;
+  };
+
+  window.mkdocsJupyterMathJax = { refresh };
+  const start = () => {
+    if (typeof document$ !== 'undefined') document$.subscribe(refresh);
+    else refresh();
+  };
+  // Theme bundles and user-provided MathJax scripts can follow notebook content.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start, { once: true });
+  } else start();
+})();
+
+</script>
+</body>
+</html>
