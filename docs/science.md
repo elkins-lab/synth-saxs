@@ -48,7 +48,7 @@ $$N_i = A_i \cdot 3 \text{ Å} \cdot \Delta\rho_{shell}$$
 $N_i$ is the number of excess electrons, and $\Delta\rho_{shell}$ the excess density over the bulk solvent. The shell lies *outside* the protein, so it increases the radius of gyration of the curve. The default of 0.01 e/Å³ was chosen on six proteins of the [validation report](validation.md).
 
 ### Fitting the Solvent
-The best values differ from one sample to the next. `fit_structure` adjusts $\Delta\rho_{shell}$ between 0 and 0.06 e/Å³, and all displaced volumes by up to 5%, together with the scale and a constant background. A value at one of these limits is reported. It means that the model compensates for something else, so interpret the values with care.
+The best values differ from one sample to the next. `fit_structure` adjusts $\Delta\rho_{shell}$ between 0 and 0.06 e/Å³, and all displaced volumes by up to 5%, together with the scale and a constant background. A wider range for the volume can be set with `volume_range`, but [often gives unrealistic values](validation.md#why-does-xylose-isomerase-fit-poorly). A value at one of these limits is reported. It means that the model compensates for something else, so interpret the values with care.
 
 ---
 
@@ -75,7 +75,7 @@ A **Kratky Plot** displays $q^2 \cdot I(q)$ versus $q$.
 
 1. **Range of $q$:** The model was tested on data up to $q = 0.3$ 1/Å. At wide angles, the scattering becomes sensitive to individual water molecules and to the positions of the hydrogen atoms. This needs explicit-solvent calculations, such as those of WAXSiS.
 2. **Hydration shell:** The shell has the same density everywhere, also in cavities that are large enough for a water molecule. Charges and the chemistry of the surface are ignored. The inside of hollow particles is treated like bulk solvent, which does not describe apoferritin well ([details](validation.md#why-does-apoferritin-fit-poorly)).
-3. **Complete structures:** Hydrogen atoms are accounted for, but missing residues, side chains, sugars or cofactors are not. A model with only C-alpha atoms does not work with the solvent model, and gives a warning.
+3. **Complete structures:** Hydrogen atoms are accounted for, but missing residues, side chains, sugars, cofactors or metal ions are not. Do not remove those that are bound in solution. A model with only C-alpha atoms does not work with the solvent model, and gives a warning.
 4. **Crystal waters:** Remove them first, because the model already includes the water. The command line does this by default.
 5. **Static representation:** A single structure is a snapshot, while SAXS measures the average over all conformations in solution. For flexible proteins, average over an ensemble with `SaxsSimulator`.
 

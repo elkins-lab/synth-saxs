@@ -91,6 +91,32 @@ def test_fit_reports_limits(ubiquitin: struc.AtomArray, caplog: pytest.LogCaptur
     assert "limit" in caplog.text
 
 
+def test_fit_with_a_wider_volume_range(
+    ubiquitin: struc.AtomArray, caplog: pytest.LogCaptureFixture
+) -> None:
+    q, intensity = calculate_saxs_profile(
+        ubiquitin, 0.01, 0.3, 150, hydration_shell_density=0.02, volume_scale=1.1
+    )
+    data = (q, intensity, 0.01 * intensity)
+    assert "volume_scale" in fit_structure(ubiquitin, *data).at_limit
+    assert "not realistic" not in caplog.text
+
+    with caplog.at_level(logging.WARNING):
+        result = fit_structure(ubiquitin, *data, volume_range=(0.86, 1.16))
+    assert result.volume_scale == pytest.approx(1.1, abs=0.003)
+    assert result.at_limit == ()
+    assert "10% larger" in caplog.text
+
+
+@pytest.mark.parametrize("volume_range", [(1.05, 0.95), (0.0, 1.0), (1.0, 1.0), (0.9, np.nan)])
+def test_fit_rejects_an_invalid_volume_range(
+    ubiquitin: struc.AtomArray, volume_range: tuple[float, float]
+) -> None:
+    q = np.linspace(0.01, 0.3, 20)
+    with pytest.raises(ValueError, match="volume_range"):
+        fit_structure(ubiquitin, q, q, q, volume_range=volume_range)
+
+
 def test_fit_rejects_unusable_input(ubiquitin: struc.AtomArray) -> None:
     q = np.linspace(0.01, 0.3, 4)
     with pytest.raises(ValueError, match="q-points"):
