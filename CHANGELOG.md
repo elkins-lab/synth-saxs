@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-30
+
 **This version changes the calculated profile of every structure.** Do not mix profiles from this and earlier versions. The new profiles agree better with measured data for all 11 proteins of the [validation report](https://elkins-lab.github.io/synth-saxs/validation/).
 
 ### Changed
@@ -29,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A reference for the solvent model that could not be found was replaced.
 - The validation tests used a correlation, which wrong structures also pass. They now compare the fits of right and wrong structures. The skipped test of myoglobin in fact used catalase, and now runs.
 - The Interactive Sandbox tutorial used total instead of excess densities for the hydration shell, which made the solvent density negative. It now also uses all atoms instead of only the C-alpha atoms.
-- The Hydration Shell Analysis tutorial claimed that the shell parameter makes the protein appear larger. In the model of `synth-saxs`, it does not. It also counted the crystal waters as protein.
+- The Hydration Shell Analysis tutorial claimed that the shell parameter makes the protein appear larger. In the model before this version, it did not. The tutorial now shows the new model, in which it does. It also counted the crystal waters as protein.
 - The Synth Suite Bridge tutorial produced a structure with overlapping residues. It now compares two sound structures of a peptide.
 - The End-to-End Validation tutorial fitted a profile to itself, which validates nothing. It is now called One Protein, Four Techniques, and shows the whole protein in the AFM image.
 - The SAXS Profile Generation tutorial included crystal waters in the command-line fit, which gave a much worse fit than the Python one.
