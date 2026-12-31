@@ -18,8 +18,10 @@ from .engine import (
     preprocess_structure,
 )
 from .fitting import (
+    StructureFit,
     calculate_chi_squared,
     fit_profile,
+    fit_structure,
     interpolate_profile,
     load_experimental_data,
 )
@@ -39,5 +41,7 @@ __all__ = [
     "load_experimental_data",
     "interpolate_profile",
     "fit_profile",
+    "fit_structure",
+    "StructureFit",
     "calculate_chi_squared",
 ]

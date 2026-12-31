@@ -8,12 +8,18 @@ import biotite.structure.io as strucio
 import numpy as np
 
 from synth_saxs.engine import (
+    DEFAULT_SHELL_DENSITY,
     calculate_p_dist,
     calculate_radius_of_gyration,
     calculate_saxs_profile,
     export_saxs_profile,
 )
-from synth_saxs.fitting import fit_profile, interpolate_profile, load_experimental_data
+from synth_saxs.fitting import (
+    fit_profile,
+    fit_structure,
+    interpolate_profile,
+    load_experimental_data,
+)
 from synth_saxs.visualization import plot_p_dist, plot_saxs_results
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
@@ -35,8 +41,20 @@ def main() -> None:
     parser.add_argument(
         "--shell-density",
         type=float,
-        default=0.0,
-        help="Excess hydration shell density (e/A^3). Typically 0.02-0.05.",
+        default=DEFAULT_SHELL_DENSITY,
+        help="Excess density of the hydration shell over the solvent (e/A^3, default: %(default)s).",
+    )
+    parser.add_argument(
+        "--no-hydrogens",
+        action="store_false",
+        dest="add_hydrogens",
+        help="Do not account for hydrogen atoms that are missing in the structure.",
+    )
+    parser.add_argument(
+        "--keep-water",
+        action="store_true",
+        help="Keep the water molecules of the input file. They are removed by default, "
+        "because the model already includes a hydration shell.",
     )
     parser.add_argument(
         "--no-solvent", action="store_false", dest="include_solvent", help="Disable solvent model."
@@ -47,6 +65,12 @@ def main() -> None:
         choices=["A", "nm"],
         default="A",
         help="Unit of q in the --fit file: A (1/Angstrom, default) or nm (1/nm, common in SASBDB).",
+    )
+    parser.add_argument(
+        "--optimize-solvent",
+        action="store_true",
+        help="With --fit: also fit the hydration shell density and the displaced volume, "
+        "within physical limits. Replaces --shell-density.",
     )
     parser.add_argument("--plot", help="Output path for the SAXS plot (e.g. report.png).")
     parser.add_argument(
@@ -61,6 +85,10 @@ def main() -> None:
     )
 
     args = parser.parse_args()
+    if args.optimize_solvent and not args.fit:
+        parser.error("--optimize-solvent requires --fit.")
+    if args.optimize_solvent and not args.include_solvent:
+        parser.error("--optimize-solvent cannot be combined with --no-solvent.")
 
     try:
         # 1. Load Structure
@@ -71,6 +99,32 @@ def main() -> None:
                 logger.info(f"Detected stack with {structure.stack_depth()} models. Using model 1.")
             structure = structure[0]
         structure = cast(struc.AtomArray, structure)
+        if not args.keep_water:
+            water = np.isin(structure.res_name, ["HOH", "DOD", "WAT"])
+            if water.any():
+                logger.info(
+                    f"Removing {water.sum()} atoms of water. Use --keep-water to keep them."
+                )
+                structure = structure[~water]
+
+        shell_density, volume_scale = args.shell_density, 1.0
+        experiment = None
+        if args.fit:
+            experiment = load_experimental_data(args.fit, q_unit=args.q_unit)
+            if args.optimize_solvent:
+                logger.info("Fitting the hydration shell and the displaced volume...")
+                best = fit_structure(
+                    structure,
+                    *experiment,
+                    q_max=args.q_max,
+                    add_hydrogens=args.add_hydrogens,
+                    solvent_density=args.solvent_density,
+                )
+                shell_density, volume_scale = best.shell_density, best.volume_scale
+                logger.info(
+                    f"Solvent: shell density = {shell_density:.4f} e/A^3, "
+                    f"volume scale = {volume_scale:.3f}, chi^2 = {best.chi_squared:.4f}"
+                )
 
         # 2. Calculate SAXS Profile
         logger.info("Calculating SAXS profile...")
@@ -80,14 +134,16 @@ def main() -> None:
             n_points=args.n_points,
             include_solvent=args.include_solvent,
             solvent_density=args.solvent_density,
-            hydration_shell_density=args.shell_density,
+            hydration_shell_density=shell_density,
+            add_hydrogens=args.add_hydrogens,
+            volume_scale=volume_scale,
         )
 
         # 3. Fitting
         exp_data = None
-        if args.fit:
+        if experiment is not None:
             logger.info(f"Fitting to experimental data from {args.fit}...")
-            q_exp, i_exp, err_exp = load_experimental_data(args.fit, q_unit=args.q_unit)
+            q_exp, i_exp, err_exp = experiment
             i_calc_interp = interpolate_profile(q_exp, q, intensity)
             c, k, chi_sq = fit_profile(i_exp, err_exp, i_calc_interp)
             logger.info(f"Fit Results: c_scale = {c:.4e}, k_offset = {k:.4e}, chi^2 = {chi_sq:.4f}")

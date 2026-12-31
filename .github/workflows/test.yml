@@ -36,6 +36,9 @@ jobs:
           numpy-version: "1.26.4"
         - python-version: "3.14"
           numpy-version: "1.26.4"
+        # NumPy before 2.3 gives wrong results on Python 3.14 (numpy/numpy#28681)
+        - python-version: "3.14"
+          numpy-version: "2.2.6"
 
         - os: windows-latest
           python-version: '3.14'

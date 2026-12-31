@@ -22,15 +22,15 @@ def test_load_experimental_data_3col() -> None:
         f.write("# q I err\n")
         f.write("0.01 100.0 1.0\n")
         f.write("0.02 50.0 0.5\n")
-        f.write("0.03 -10.0 0.1\n")  # Negative intensity, should be filtered
+        f.write("0.03 -10.0 0.1\n")  # Negative intensity is valid
+        f.write("0.04 10.0 0.0\n")  # An error of zero is not, should be filtered
         filepath = f.name
 
     try:
         q, i, err = load_experimental_data(filepath)
-        assert len(q) == 2
-        assert len(i) == 2
-        assert len(err) == 2
-        assert np.allclose(q, [0.01, 0.02])
+        assert len(q) == len(i) == len(err) == 3
+        assert np.allclose(q, [0.01, 0.02, 0.03])
+        assert i[2] == -10.0
     finally:
         os.remove(filepath)
 

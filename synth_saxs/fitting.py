@@ -5,8 +5,13 @@ and performing linear least-squares fitting to minimize chi-squared error.
 """
 
 import logging
+from dataclasses import dataclass
 
+import biotite.structure as struc
 import numpy as np
+from scipy.optimize import minimize
+
+from synth_saxs.engine import _check_coordinates, _ScatteringModel
 
 logger = logging.getLogger(__name__)
 
@@ -94,8 +99,9 @@ def load_experimental_data(
         )
         error = np.ones_like(intensity)
 
-    # Filter out non-positive intensities and errors (which break log plots and chi-square)
-    valid_mask = (intensity > 0) & (error > 0)
+    # Negative intensities are kept. They are normal where the signal is weaker than the
+    # noise, and dropping them would make the remaining data too high on average.
+    valid_mask = np.isfinite(q) & np.isfinite(intensity) & np.isfinite(error) & (error > 0)
 
     return q[valid_mask], intensity[valid_mask], error[valid_mask]
 
@@ -187,3 +193,113 @@ def calculate_chi_squared(
     reduced_chi_sq = chi_sq / degrees_of_freedom
 
     return float(reduced_chi_sq)
+
+
+# Limits of the fitted properties of the solvent
+SHELL_DENSITY_RANGE = (0.0, 0.06)
+VOLUME_SCALE_RANGE = (0.95, 1.05)
+
+
+@dataclass
+class StructureFit:
+    """Result of `fit_structure`.
+
+    Attributes:
+        q: Experimental q values that were used (1/A).
+        intensity: Fitted intensity at these values, on the scale of the experiment.
+        chi_squared: Reduced chi-squared.
+        scale: Scale factor of the calculated profile.
+        background: Constant background.
+        shell_density: Fitted excess density of the hydration shell (e/A^3).
+        volume_scale: Fitted factor for the volumes of the displaced solvent.
+        at_limit: Names of the properties that ended at a limit of their range.
+    """
+
+    q: np.ndarray
+    intensity: np.ndarray
+    chi_squared: float
+    scale: float
+    background: float
+    shell_density: float
+    volume_scale: float
+    at_limit: tuple[str, ...]
+
+
+def fit_structure(
+    structure: struc.AtomArray,
+    q_exp: np.ndarray,
+    i_exp: np.ndarray,
+    err_exp: np.ndarray,
+    q_max: float = 0.3,
+    add_hydrogens: bool = True,
+    solvent_density: float = 0.334,
+) -> StructureFit:
+    """Fit a structure to experimental data, including the properties of the solvent.
+
+    Adjusts the density of the hydration shell and the displaced volume within physical
+    limits, together with the scale and a constant background.
+
+    The two additional parameters can also make a *wrong* structure fit better. Compare
+    with alternative structures, and be careful with values at a limit of their range.
+
+    Args:
+        structure: Biotite AtomArray without water molecules.
+        q_exp: Experimental q values (1/A).
+        i_exp: Experimental intensities.
+        err_exp: Experimental errors.
+        q_max: Data above this value are not used.
+        add_hydrogens: If True, accounts for hydrogen atoms missing in the structure.
+        solvent_density: Electron density of the bulk solvent (e/A^3).
+
+    Returns:
+        A `StructureFit`.
+    """
+    if structure.array_length() == 0:
+        raise ValueError("Cannot fit an empty structure.")
+    used = (q_exp <= q_max) & np.isfinite(i_exp) & np.isfinite(err_exp) & (err_exp > 0)
+    q, intensity, error = q_exp[used], i_exp[used], err_exp[used]
+    if len(q) < 5:
+        raise ValueError("Not enough q-points to perform a fit.")
+    structure = _check_coordinates(structure)
+
+    # The curve of a large particle changes quickly with q, so the grid depends on its size
+    extent = float(np.linalg.norm(np.ptp(structure.coord, axis=0))) + 6.0
+    n_grid = int(np.clip(np.ceil(q.max() * extent * 5), 61, 1001))
+    grid = np.linspace(0.0, q.max(), n_grid)
+    model = _ScatteringModel(structure, grid, add_hydrogens, with_shell=True)
+
+    def curve(parameters: np.ndarray) -> np.ndarray:
+        shell, volume = parameters
+        calculated = model.intensity(True, solvent_density, shell, volume)
+        return interpolate_profile(q, grid, calculated)
+
+    def objective(scaled: np.ndarray) -> float:
+        return fit_profile(intensity, error, curve(low + scaled * (high - low)))[2]
+
+    low, high = np.array([SHELL_DENSITY_RANGE, VOLUME_SCALE_RANGE]).T
+    starts = [(0.05, 0.5), (0.3, 0.2), (0.3, 0.8), (0.7, 0.5)]
+    results = [
+        minimize(objective, start, method="L-BFGS-B", bounds=[(0, 1), (0, 1)]) for start in starts
+    ]
+    best = min(results, key=lambda result: float(result.fun))
+    shell_density, volume_scale = low + best.x * (high - low)
+    calculated = curve(np.array([shell_density, volume_scale]))
+    scale, background, chi_squared = fit_profile(intensity, error, calculated)
+
+    names = ("shell_density", "volume_scale")
+    at_limit = tuple(name for name, x in zip(names, best.x, strict=True) if x < 0.005 or x > 0.995)
+    if at_limit:
+        logger.warning(
+            f"The fit ended at a limit of the allowed range of: {', '.join(at_limit)}. "
+            "The structure or the data may not be suitable. Interpret the fit with care."
+        )
+    return StructureFit(
+        q=q,
+        intensity=scale * calculated + background,
+        chi_squared=chi_squared,
+        scale=scale,
+        background=background,
+        shell_density=float(shell_density),
+        volume_scale=float(volume_scale),
+        at_limit=at_limit,
+    )

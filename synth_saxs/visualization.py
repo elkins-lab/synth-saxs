@@ -138,11 +138,13 @@ def _draw_standard_plot(
     if exp_data is not None:
         q_exp, i_exp, err_exp, c, k = exp_data
 
-        # Plot experimental data
+        # Plot experimental data. A logarithmic axis cannot show intensities that are not
+        # positive, but the fit and the residuals include them.
+        shown = i_exp > 0
         ax.errorbar(
-            q_exp,
-            i_exp,
-            yerr=err_exp,
+            q_exp[shown],
+            i_exp[shown],
+            yerr=err_exp[shown],
             fmt="ko",
             markersize=3,
             alpha=0.5,
