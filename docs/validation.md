@@ -77,7 +77,7 @@ The albumins are the exception. They have nearly the same shape, and these data 
 ## Interpretation
 
 - **Version 0.2.0 fits better than 0.1.13 for all 11 proteins**, with default settings and with a fitted solvent.
-- **With a fitted solvent, the results are mostly similar to those of the established programs**, but not always. The fit of apoferritin, a hollow sphere, is about five times worse than that of CRYSOL ([see below](#why-does-apoferritin-fit-poorly)). The fit of xylose isomerase is two to four times worse than those of FoXS, Pepsi-SAXS and WAXSiS.
+- **With a fitted solvent, the results are mostly similar to those of the established programs**, but not always. The fit of apoferritin, a hollow sphere, is about five times worse than that of CRYSOL ([see below](#why-does-apoferritin-fit-poorly)). The fit of xylose isomerase is two to four times worse than those of FoXS, Pepsi-SAXS and WAXSiS ([see below](#why-does-xylose-isomerase-fit-poorly)).
 - **The default settings are a compromise.** Without fitting the solvent, χ² can be more than ten times higher, as for xylanase and lysozyme. Use `fit_structure` to compare a structure with measured data.
 - **The fitted values are not measurements of the solvent.** 9 of the 11 fits end at a limit of the allowed range, mostly that of the volume. The fit probably compensates for approximations of the model or for differences between the crystal and the solution.
 
@@ -122,6 +122,40 @@ A measured curve is less sharp than a calculated one because of the instrument, 
 Blurring clearly improves three proteins: apoferritin, uricase and xylose isomerase. All of them are large, symmetric assemblies with sharp minima. For the others, it makes almost no difference.
 
 The instrument alone probably does not explain this. Apoferritin, bovine serum albumin and carbonic anhydrase were measured in the same study with the same type of setup, but only apoferritin needs blurring. A width of 0.003 1/Å makes the fit of bovine serum albumin slightly worse (1.75 instead of 1.66). The width therefore probably also compensates for movements of the molecules or errors of the model. Because its meaning is not clear, `fit_structure` does not include it.
+
+## Why does xylose isomerase fit poorly?
+The fit of xylose isomerase ends at the upper limit of the displaced volume. `fit_structure` allows a change of 5%. FoXS allows 5% for the *radius* of the atoms, which is about -14% to +16% for the volume. The table shows what such a wide range does (`volume_range=(0.86, 1.16)`). The wrong structures are those of the table above. The curves were calculated on a finer grid, so some values differ slightly from those above. As in the previous section, this is an analysis after the fact.
+
+| Protein | χ² | χ², wide range | Volume scale | Wrong structure | Wrong structure, wide range |
+|---|--:|--:|--:|--:|--:|
+| Ribonuclease A | 53.5 | 45.5 | 0.86 | 793 | 751 |
+| Xylanase | 12.1 | 12.1 | 1.03 | 7433 | 6591 |
+| Bovine serum albumin | 1.7 | 1.5 | 0.86 | 2.0 | 1.7 |
+| Uricase | 41.4 | 38.4 | 1.07 | 6398 | 6019 |
+| Aldolase | 5.4 | 5.2 | 0.86 | 160 | 159 |
+| Apoferritin | 72.6 | 63.8 | 1.16 | 15485 | 13728 |
+| Lysozyme | 10.6 | 10.6 | 1.05 | 127 | 114 |
+| Carbonic anhydrase 2 | 1.3 | 1.0 | 1.10 | 7.5 | 2.7 |
+| Human serum albumin | 1.0 | 1.0 | 0.89 | 1.0 | 1.0 |
+| Alcohol dehydrogenase | 1.7 | 1.7 | 0.97 | 150 | 150 |
+| Xylose isomerase | 81.0 | 27.5 | 1.11 | 8666 | 8275 |
+
+Four other measurements of xylose isomerase give a similar volume, so this is not a problem of one data set:
+
+| Data | χ² | χ², wide range | Volume scale |
+|---|--:|--:|--:|
+| [SASDPK7](https://www.sasbdb.org/data/SASDPK7/) | 5.5 | 4.9 | 1.09 |
+| [SASDCK2](https://www.sasbdb.org/data/SASDCK2/) | 1.0 | 1.0 | 1.10 |
+| [SASDCJ8](https://www.sasbdb.org/data/SASDCJ8/) | 26.4 | 16.3 | 1.09 |
+| [SASDVT9](https://www.sasbdb.org/data/SASDVT9/) | 1.1 | 1.1 | 1.13 |
+
+With the wide range, the fit of xylose isomerase is about as good as that of FoXS (24.5). `fit_structure` still uses the narrow range by default, for these reasons:
+
+- **The volumes are not realistic.** Proteins have a specific volume of about 0.70 to 0.76 cm³/g. The wide range gives 0.83 for xylose isomerase and 0.63 for ribonuclease A. The volume therefore probably compensates for another error, which was not found.
+- **Wrong structures are harder to recognise.** The fit of carbonic anhydrase 2 improves a little, but that of the wrong protein improves much more.
+- **For most proteins, the fit improves only a little.**
+
+**Metal ions matter.** The structure contains eight magnesium and calcium ions. Without them, χ² increases from 81 to 146. Keep metal ions that are bound to the protein in solution, and be careful with filters that remove all hetero atoms.
 
 ## Limits of this comparison
 - The other programs were not run again. Their published fits can use a different range of $q$, a different version or slightly different coordinates.

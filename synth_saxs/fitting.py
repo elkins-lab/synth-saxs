@@ -233,6 +233,7 @@ def fit_structure(
     q_max: float = 0.3,
     add_hydrogens: bool = True,
     solvent_density: float = 0.334,
+    volume_range: tuple[float, float] = VOLUME_SCALE_RANGE,
 ) -> StructureFit:
     """Fit a structure to experimental data, including the properties of the solvent.
 
@@ -250,12 +251,18 @@ def fit_structure(
         q_max: Data above this value are not used.
         add_hydrogens: If True, accounts for hydrogen atoms missing in the structure.
         solvent_density: Electron density of the bulk solvent (e/A^3).
+        volume_range: Lowest and highest factor for the displaced volume. The default stays
+            close to the density of real proteins. A wider range, such as (0.86, 1.16), is
+            similar to that of FoXS. It can give a lower chi-squared with an unrealistic
+            volume, also for a wrong structure, so a warning is logged in that case.
 
     Returns:
         A `StructureFit`.
     """
     if structure.array_length() == 0:
         raise ValueError("Cannot fit an empty structure.")
+    if not 0 < volume_range[0] < volume_range[1] < np.inf:
+        raise ValueError("volume_range must be two positive values in increasing order.")
     used = (q_exp <= q_max) & np.isfinite(i_exp) & np.isfinite(err_exp) & (err_exp > 0)
     q, intensity, error = q_exp[used], i_exp[used], err_exp[used]
     if len(q) < 5:
@@ -276,7 +283,7 @@ def fit_structure(
     def objective(scaled: np.ndarray) -> float:
         return fit_profile(intensity, error, curve(low + scaled * (high - low)))[2]
 
-    low, high = np.array([SHELL_DENSITY_RANGE, VOLUME_SCALE_RANGE]).T
+    low, high = np.array([SHELL_DENSITY_RANGE, volume_range], dtype=float).T
     starts = [(0.05, 0.5), (0.3, 0.2), (0.3, 0.8), (0.7, 0.5)]
     results = [
         minimize(objective, start, method="L-BFGS-B", bounds=[(0, 1), (0, 1)]) for start in starts
@@ -292,6 +299,12 @@ def fit_structure(
         logger.warning(
             f"The fit ended at a limit of the allowed range of: {', '.join(at_limit)}. "
             "The structure or the data may not be suitable. Interpret the fit with care."
+        )
+    if not VOLUME_SCALE_RANGE[0] - 1e-6 <= volume_scale <= VOLUME_SCALE_RANGE[1] + 1e-6:
+        logger.warning(
+            f"The fitted volume is {abs(volume_scale - 1):.0%} "
+            f"{'larger' if volume_scale > 1 else 'smaller'} than expected, which is not "
+            "realistic for a protein. It probably compensates for another error."
         )
     return StructureFit(
         q=q,

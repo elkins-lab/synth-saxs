@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - A plot of a fit to measured data at the top of the README, and the script that creates it.
 - An analysis in the validation report of why apoferritin fits poorly, and of whether blurring the calculated curve helps.
+- `volume_range` argument of `fit_structure`, for a wider range of the displaced volume. A warning is logged if the fitted volume is not realistic.
+- An analysis in the validation report of why xylose isomerase fits poorly.
+- A note on metal ions in the tutorials that remove hetero atoms.
 
 ## [0.2.0] - 2026-12-30
 
