@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- A plot of a fit to measured data at the top of the README, and the script that creates it.
+
 ## [0.2.0] - 2026-12-30
 
 **This version changes the calculated profile of every structure.** Do not mix profiles from this and earlier versions. The new profiles agree better with measured data for all 11 proteins of the [validation report](https://elkins-lab.github.io/synth-saxs/validation/).

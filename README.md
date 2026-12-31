@@ -1,5 +1,11 @@
 # synth-saxs
 
+**synth-saxs** is a lightweight Python library for simulating Small-Angle X-ray Scattering (SAXS) profiles from protein coordinates.
+
+![Measured SAXS profile of carbonic anhydrase 2 and the fit of its crystal structure, with the residuals below](https://raw.githubusercontent.com/elkins-lab/synth-saxs/main/docs/images/fit.png)
+
+*A crystal structure fitted to measured data with `fit_structure`. This protein was not used to develop the model. The [validation report](https://elkins-lab.github.io/synth-saxs/validation/) shows the results for all 11 proteins, including those that fit less well.*
+
 [![codecov](https://codecov.io/gh/elkins-lab/synth-saxs/branch/main/graph/badge.svg)](https://codecov.io/gh/elkins-lab/synth-saxs)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/13300/badge)](https://www.bestpractices.dev/projects/13300)
 [![PyPI version](https://img.shields.io/pypi/v/synth-saxs.svg?cacheBust=1)](https://pypi.org/project/synth-saxs/)
@@ -10,8 +16,6 @@
 [![Tests](https://github.com/elkins-lab/synth-saxs/actions/workflows/test.yml/badge.svg)](https://github.com/elkins-lab/synth-saxs/actions/workflows/test.yml)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![Checked with mypy](https://img.shields.io/badge/type%20checked-mypy-blue)](https://mypy-lang.org/)
-
-**synth-saxs** is a lightweight Python library for simulating Small-Angle X-ray Scattering (SAXS) profiles from protein coordinates.
 
 Extracted from the [synth-pdb](https://github.com/elkins-lab/synth-pdb) ecosystem, it provides a physically grounded, education-focused engine for reciprocal space simulation.
 
